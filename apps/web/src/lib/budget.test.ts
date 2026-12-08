@@ -22,6 +22,7 @@ import {
   setIncome,
   sumCents,
   updateCategory,
+  updateExpense,
 } from './budget';
 import type { BudgetState, BudgetTotals, Category, CategorySummary, Expense } from './budget';
 
@@ -1651,5 +1652,32 @@ describe('sumCents checks every input and every running total', () => {
   it('an intermediate overflow that a later negative would hide still throws RangeError', () => {
     expectRangeError(() => sumCents([Number.MAX_SAFE_INTEGER, 2, -10]));
     expectRangeError(() => sumCents([-Number.MAX_SAFE_INTEGER, -2, 10]));
+  });
+});
+
+describe('updateExpense', () => {
+  it('replaces the fields of one expense, keeping its id and position', () => {
+    const before = makeS();
+    const after = updateExpense(before, 'e2', {
+      categoryId: EATING_OUT,
+      amountCents: 999,
+      note: '  Lunch  ',
+      date: '2026-11-09',
+    });
+    expect(after.expenses.map((e) => e.id)).toEqual(['e1', 'e2', 'e3']);
+    expect(after.expenses[1]).toEqual({ id: 'e2', categoryId: EATING_OUT, amountCents: 999, note: 'Lunch', date: '2026-11-09' });
+    expect(before.expenses[1]?.amountCents).toBe(8247);
+  });
+
+  it('returns the same state for an unknown id', () => {
+    const state = makeS();
+    expect(updateExpense(state, 'nope', { categoryId: RENT, amountCents: 1, note: '', date: '2026-11-01' })).toBe(state);
+  });
+
+  it('rejects a zero amount, a date outside the month and an unknown category', () => {
+    const state = makeS();
+    expect(() => updateExpense(state, 'e1', { categoryId: RENT, amountCents: 0, note: '', date: '2026-11-01' })).toThrow(RangeError);
+    expect(() => updateExpense(state, 'e1', { categoryId: RENT, amountCents: 1, note: '', date: '2026-10-31' })).toThrow(RangeError);
+    expect(() => updateExpense(state, 'e1', { categoryId: 'nope', amountCents: 1, note: '', date: '2026-11-01' })).toThrow();
   });
 });

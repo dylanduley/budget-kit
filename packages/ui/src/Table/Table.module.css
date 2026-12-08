@@ -37,15 +37,31 @@
 .header,
 .cell,
 .rowHeader {
+  /* The region scrolls sideways on narrow screens, so cells keep whole words instead of breaking letters. */
+  overflow-wrap: normal;
+  white-space: nowrap;
   padding: var(--bk-space-3) var(--bk-space-4);
   text-align: left;
   border-bottom: 1px solid var(--bk-color-border);
 }
 
 .header {
-  color: var(--bk-color-text);
+  color: var(--bk-color-text-muted);
   background: var(--bk-color-surface-subtle);
+  font-size: var(--bk-font-size-xs);
   font-weight: var(--bk-font-weight-semibold);
+  letter-spacing: var(--bk-letter-spacing-caps);
+  text-transform: uppercase;
+}
+
+tbody tr:hover > .cell,
+tbody tr:hover > .rowHeader {
+  background: var(--bk-color-bg);
+}
+
+tbody tr:last-child > .cell,
+tbody tr:last-child > .rowHeader {
+  border-bottom: 0;
 }
 
 .cell,

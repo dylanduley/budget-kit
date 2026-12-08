@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
 
-import { Button } from '@budget-kit/ui';
+import { Button, Icon } from '@budget-kit/ui';
 
 import { formatMonth } from '@/lib/budget';
 import { adjacentMonth } from '@/lib/months';
@@ -30,16 +30,21 @@ export function MonthSwitcher(): ReactElement | null {
 
   if (budget.status !== 'ready' || pathname === '/history') return null;
 
-  const { months, currentMonth, isViewedMonthStored, copiedFromMonth, viewMonth } = budget;
+  const { months, viewMonth } = budget;
   const previous = adjacentMonth(months, budget.viewedMonth, -1);
   const next = adjacentMonth(months, budget.viewedMonth, 1);
 
+  // The label comes first so the buttons, pinned to the right of the page header, never move as the name changes.
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="flex items-center gap-3">
+      <p className="font-semibold text-text" aria-live="polite">
+        {formatMonth(budget.viewedMonth)}
+      </p>
+      <div className="flex gap-1">
         <Button
           ref={previousRef}
           variant="secondary"
+          size="sm"
           aria-label="Previous month"
           disabled={previous === null}
           onClick={() => {
@@ -48,14 +53,12 @@ export function MonthSwitcher(): ReactElement | null {
             viewMonth(previous);
           }}
         >
-          Previous
+          <Icon name="chevron-left" size={16} />
         </Button>
-        <p className="font-semibold text-text" aria-live="polite">
-          {formatMonth(budget.viewedMonth)}
-        </p>
         <Button
           ref={nextRef}
           variant="secondary"
+          size="sm"
           aria-label="Next month"
           disabled={next === null}
           onClick={() => {
@@ -64,16 +67,30 @@ export function MonthSwitcher(): ReactElement | null {
             viewMonth(next);
           }}
         >
-          Next
+          <Icon name="chevron-right" size={16} />
         </Button>
       </div>
-      {budget.viewedMonth < currentMonth ? (
-        <p>
+    </div>
+  );
+}
+
+/** Notes about the viewed month, shown under the page header. */
+export function MonthNotes(): ReactElement | null {
+  const budget = useBudget();
+  if (budget.status !== 'ready') return null;
+  const { currentMonth, isViewedMonthStored, copiedFromMonth } = budget;
+  const past = budget.viewedMonth < currentMonth;
+  const copied = !isViewedMonthStored && copiedFromMonth !== null;
+  if (!past && !copied) return null;
+  return (
+    <div className="flex flex-col gap-1">
+      {past ? (
+        <p className="text-sm text-text-muted">
           You&apos;re looking at a past month. Changes are saved to {formatMonth(budget.viewedMonth)}.
         </p>
       ) : null}
-      {!isViewedMonthStored && copiedFromMonth !== null ? (
-        <p>
+      {copied ? (
+        <p className="text-sm text-text-muted">
           New month. Your income and categories were copied from {formatMonth(copiedFromMonth)}. Change them on
           the Plan page.
         </p>

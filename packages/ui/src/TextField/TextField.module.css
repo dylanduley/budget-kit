@@ -10,6 +10,10 @@
   border-radius: var(--bk-radius-md);
 }
 
+.box:hover {
+  border-color: var(--bk-color-text-muted);
+}
+
 [data-invalid='true'] .box {
   border-color: var(--bk-color-danger);
 }

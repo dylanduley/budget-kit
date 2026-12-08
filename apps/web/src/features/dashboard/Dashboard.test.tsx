@@ -72,6 +72,31 @@ function tone(label: string): string | null {
   return stat(label).getAttribute('data-tone');
 }
 
+// Ready to assign (income not given to a category) is the SummaryBanner above the Summary card.
+const POSITIVE = 'Not yet assigned to a category. Give these dollars a job.';
+const ZERO = 'Every dollar has a job. Nicely done.';
+const NOT_SET = 'Enter your monthly income on the Plan page, then give every dollar a job.';
+
+function banner(): HTMLElement {
+  return screen.getByRole('region', { name: 'Ready to assign' });
+}
+
+function bannerValue(): string | null {
+  return banner().querySelector('[data-part="value"]')?.textContent ?? null;
+}
+
+function bannerText(): string | null {
+  return banner().querySelector('[data-part="description"]')?.textContent ?? null;
+}
+
+function bannerTone(): string | null {
+  return banner().getAttribute('data-tone');
+}
+
+function available(name: string): string {
+  return item(name).querySelector('span[data-tone]')?.textContent ?? '';
+}
+
 function item(name: string): HTMLElement {
   const list = within(screen.getByRole('region', { name: 'Spending by category' })).getAllByRole('listitem');
   const found = list.find((li) => li.textContent?.startsWith(name));
@@ -101,30 +126,31 @@ const FIRST_RUN: BudgetState = {
 };
 
 describe('SCENARIO Stats', () => {
-  it('shows the five Stats in order with the exact labels and values', async () => {
+  it('shows the four Stats in order with the exact labels and values, and Ready to assign in the banner', async () => {
     await show(SCENARIO);
-    expect(statLabels()).toEqual(['Income', 'Planned', 'Spent', 'Left to spend', 'Unplanned money']);
+    expect(statLabels()).toEqual(['Income', 'Planned', 'Spent', 'Left to spend']);
     expect(statValue('Income')).toBe('$3,200.00');
     expect(statValue('Planned')).toBe('$2,270.00');
     expect(statValue('Spent')).toBe('$1,694.82');
     expect(statValue('Left to spend')).toBe('$1,505.18');
-    expect(statValue('Unplanned money')).toBe('$930.00');
+    expect(bannerValue()).toBe('$930.00');
   });
 
-  it('has the five Stats as five list items of one list', async () => {
+  it('has the four Stats as four list items of one list', async () => {
     await show(SCENARIO);
     const region = screen.getByRole('region', { name: 'Summary' });
     expect(within(region).getAllByRole('list')).toHaveLength(1);
-    expect(within(region).getAllByRole('listitem')).toHaveLength(5);
+    expect(within(region).getAllByRole('listitem')).toHaveLength(4);
   });
 
-  it('shows Not yet assigned to a category for Unplanned money and no change on the others', async () => {
+  it('shows Not yet assigned to a category in the banner, the daily allowance on Left to spend and no change on the others', async () => {
     await show(SCENARIO);
-    expect(statChange('Unplanned money')).toBe('Not yet assigned to a category');
+    expect(bannerText()).toBe(POSITIVE);
     expect(statChange('Income')).toBeNull();
     expect(statChange('Planned')).toBeNull();
     expect(statChange('Spent')).toBeNull();
-    expect(statChange('Left to spend')).toBeNull();
+    // $1,505.18 over the 17 days from Nov 14 to Nov 30, rounded down to the cent.
+    expect(statChange('Left to spend')).toBe('About $88.54 a day for 17 days');
   });
 
   it('has no Stat with data-tone bad and all neutral', async () => {
@@ -136,9 +162,9 @@ describe('SCENARIO Stats', () => {
 
   it('shows zero unplanned money with no change line', async () => {
     await show({ ...SCENARIO, incomeCents: 227000 });
-    expect(statValue('Unplanned money')).toBe('$0.00');
-    expect(statChange('Unplanned money')).toBeNull();
-    expect(tone('Unplanned money')).toBe('neutral');
+    expect(bannerValue()).toBe('$0.00');
+    expect(bannerText()).toBe(ZERO);
+    expect(bannerTone()).toBe('zero');
   });
 });
 
@@ -159,38 +185,39 @@ describe('SCENARIO categories', () => {
     expect(within(region).getAllByRole('listitem')).toHaveLength(5);
   });
 
-  it('Groceries reads $82.47 of $400.00 and $317.53 left', async () => {
+  it('Groceries reads $82.47 of $400.00 and $317.53 available', async () => {
     await show(SCENARIO);
     expect(screen.getByRole('progressbar', { name: 'Groceries' })).toHaveAttribute('aria-valuetext', '$82.47 of $400.00');
-    expect(within(item('Groceries')).getByText('$317.53 left')).toBeInTheDocument();
+    expect(available('Groceries')).toBe('$317.53');
     expect(within(item('Groceries')).queryByText('Over budget')).not.toBeInTheDocument();
   });
 
-  it('Eating out reads $112.35 of $100.00, over by $12.35 with an Over budget badge', async () => {
+  it('Eating out reads $112.35 of $100.00, over by $12.35 with Over budget text and a negative pill', async () => {
     await show(SCENARIO);
     expect(screen.getByRole('progressbar', { name: 'Eating out' })).toHaveAttribute(
       'aria-valuetext',
       '$112.35 of $100.00, over by $12.35',
     );
     const li = item('Eating out');
-    expect(within(li).getByText('Over budget')).toHaveAttribute('data-variant', 'danger');
-    expect(within(li).getByText('Over budget')).toHaveClass('self-start');
+    expect(within(li).getByText('Over budget')).toBeInTheDocument();
+    expect(li.querySelector('span[data-tone]')).toHaveAttribute('data-tone', 'negative');
+    expect(available('Eating out')).toBe('-$12.35');
     expect(within(li).getByText(/over by \$12\.35/)).toBeInTheDocument();
     expect(within(li).queryByText(/ left$/)).not.toBeInTheDocument();
   });
 
-  it('has exactly one Over budget badge on the page', async () => {
+  it('has exactly one Over budget label on the page', async () => {
     await show(SCENARIO);
     expect(screen.getAllByText('Over budget')).toHaveLength(1);
   });
 
-  it('shows Rent, Transport and Utilities with their exact left text', async () => {
+  it('shows Rent, Transport and Utilities with their exact available amounts', async () => {
     await show(SCENARIO);
     expect(screen.getByRole('progressbar', { name: 'Rent' })).toHaveAttribute('aria-valuetext', '$1,500.00 of $1,500.00');
-    expect(within(item('Rent')).getByText('$0.00 left')).toBeInTheDocument();
+    expect(available('Rent')).toBe('$0.00');
     expect(screen.getByRole('progressbar', { name: 'Transport' })).toHaveAttribute('aria-valuetext', '$0.00 of $120.00');
-    expect(within(item('Transport')).getByText('$120.00 left')).toBeInTheDocument();
-    expect(within(item('Utilities')).getByText('$150.00 left')).toBeInTheDocument();
+    expect(available('Transport')).toBe('$120.00');
+    expect(available('Utilities')).toBe('$150.00');
   });
 
   it('shows no No plan set badge when every category is planned', async () => {
@@ -202,7 +229,7 @@ describe('SCENARIO categories', () => {
 describe('boundaries', () => {
   it('exactly at plan is not over: Groceries planned 8247 shows $0.00 left and no badge', async () => {
     await show(withPlan(SCENARIO, 'suggested-groceries', 8247));
-    expect(within(item('Groceries')).getByText('$0.00 left')).toBeInTheDocument();
+    expect(available('Groceries')).toBe('$0.00');
     expect(within(item('Groceries')).queryByText('Over budget')).not.toBeInTheDocument();
     expect(screen.getAllByText('Over budget')).toHaveLength(1);
   });
@@ -223,7 +250,7 @@ describe('boundaries', () => {
     await show(state);
     const li = item('Transport');
     expect(within(li).getByText('No plan set')).toBeInTheDocument();
-    expect(within(li).getByText('No plan set')).toHaveClass('self-start');
+    expect(within(li).getByText('No plan set')).toHaveAttribute('data-variant', 'neutral');
     expect(within(li).getByText('Spent $0.01')).toBeInTheDocument();
     expect(within(li).queryByText('Over budget')).not.toBeInTheDocument();
     expect(within(li).queryByRole('progressbar')).toBeNull();
@@ -239,7 +266,7 @@ describe('deleting an expense', () => {
     expect(statValue('Spent')).toBe('$1,612.35');
     expect(statValue('Left to spend')).toBe('$1,587.65');
     expect(screen.getByRole('progressbar', { name: 'Groceries' })).toHaveAttribute('aria-valuetext', '$0.00 of $400.00');
-    expect(within(item('Groceries')).getByText('$400.00 left')).toBeInTheDocument();
+    expect(available('Groceries')).toBe('$400.00');
   });
 });
 
@@ -257,7 +284,7 @@ describe('overspent', () => {
 
   it('keeps Unplanned money neutral and shows Transport as Over budget', async () => {
     await show(state);
-    expect(tone('Unplanned money')).toBe('neutral');
+    expect(bannerTone()).toBe('positive');
     expect(within(item('Transport')).getByText('Over budget')).toBeInTheDocument();
     expect(screen.getByRole('progressbar', { name: 'Transport' })).toHaveAttribute(
       'aria-valuetext',
@@ -272,10 +299,10 @@ describe('over-planned', () => {
 
   it('shows negative Unplanned money as bad with the sentence', async () => {
     await show(state);
-    expect(statValue('Unplanned money')).toBe('-$270.00');
-    expect(tone('Unplanned money')).toBe('bad');
-    expect(statChange('Unplanned money')).toBe('Planned $270.00 more than your income');
-    expect(stat('Unplanned money')).toHaveTextContent('Bad:');
+    expect(bannerValue()).toBe('-$270.00');
+    expect(bannerTone()).toBe('negative');
+    expect(bannerText()).toBe('Planned $270.00 more than your income. Lower a category to fix it.');
+    expect(banner()).toHaveTextContent('more than your income');
     expect(screen.queryByText('Not yet assigned to a category')).not.toBeInTheDocument();
   });
 
@@ -283,8 +310,10 @@ describe('over-planned', () => {
     await show(state);
     expect(statValue('Left to spend')).toBe('$305.18');
     expect(tone('Left to spend')).toBe('neutral');
-    expect(statChange('Left to spend')).toBeNull();
-    expect(document.querySelectorAll('[data-tone="bad"]')).toHaveLength(1);
+    expect(statChange('Left to spend')).toBe('About $17.95 a day for 17 days');
+    // Over-planning shows in the banner, not as a bad Stat.
+    expect(document.querySelectorAll('[data-tone="bad"]')).toHaveLength(0);
+    expect(bannerTone()).toBe('negative');
   });
 });
 
@@ -294,9 +323,10 @@ describe('not by colour alone', () => {
     expect(screen.getAllByText('Over budget').length).toBeGreaterThan(0);
     expect(screen.getByRole('progressbar', { name: 'Eating out' }).getAttribute('aria-valuetext')).toContain('over by');
     expect(within(item('Eating out')).getByText(/over by \$12\.35/)).toBeInTheDocument();
-    expect(screen.getAllByText(/more than your income/, { selector: '[data-part="change"]' })).toHaveLength(2);
+    expect(screen.getAllByText(/more than your income/, { selector: '[data-part="change"]' })).toHaveLength(1);
+    expect(bannerText()).toContain('more than your income');
     const bad = Array.from(document.querySelectorAll('[data-tone="bad"]'));
-    expect(bad).toHaveLength(2);
+    expect(bad).toHaveLength(1);
     for (const el of bad) {
       expect(el).toHaveTextContent('Bad:');
       expect(el).toHaveTextContent('more than your income');
@@ -316,11 +346,11 @@ describe('first run', () => {
     expect(statValue('Planned')).toBe('$0.00');
     expect(statValue('Spent')).toBe('$0.00');
     expect(statValue('Left to spend')).toBe('Not set');
-    expect(statValue('Unplanned money')).toBe('Not set');
+    expect(bannerValue()).toBe('Not set');
     expect(statChange('Left to spend')).toBe(PROMPT);
-    expect(statChange('Unplanned money')).toBe(PROMPT);
+    expect(bannerText()).toBe(NOT_SET);
     expect(tone('Left to spend')).toBe('neutral');
-    expect(tone('Unplanned money')).toBe('neutral');
+    expect(bannerTone()).toBe('neutral');
     expect(document.querySelectorAll('[data-tone="bad"]')).toHaveLength(0);
     expect(stat('Left to spend')).not.toHaveTextContent('Bad:');
     expect(document.body.textContent).not.toContain('-$');
@@ -350,9 +380,9 @@ describe('income set, nothing spent', () => {
   it('shows Left to spend and Unplanned money $3,200.00 and no Not set', async () => {
     await show({ ...FIRST_RUN, incomeCents: 320000 });
     expect(statValue('Left to spend')).toBe('$3,200.00');
-    expect(statValue('Unplanned money')).toBe('$3,200.00');
-    expect(statChange('Unplanned money')).toBe('Not yet assigned to a category');
-    expect(statChange('Left to spend')).toBeNull();
+    expect(bannerValue()).toBe('$3,200.00');
+    expect(bannerText()).toBe(POSITIVE);
+    expect(statChange('Left to spend')).toBe('About $188.23 a day for 17 days');
     expect(screen.queryByText('Not set')).not.toBeInTheDocument();
     expect(screen.queryByText(PROMPT)).not.toBeInTheDocument();
   });
@@ -368,11 +398,11 @@ describe('zero income hides the negative', () => {
   it('SCENARIO with income 0 shows Not set for both rows and keeps Spent and Planned', async () => {
     await show({ ...SCENARIO, incomeCents: 0 });
     expect(statValue('Left to spend')).toBe('Not set');
-    expect(statValue('Unplanned money')).toBe('Not set');
+    expect(bannerValue()).toBe('Not set');
     expect(statChange('Left to spend')).toBe(PROMPT);
-    expect(statChange('Unplanned money')).toBe(PROMPT);
+    expect(bannerText()).toBe(NOT_SET);
     expect(tone('Left to spend')).toBe('neutral');
-    expect(tone('Unplanned money')).toBe('neutral');
+    expect(bannerTone()).toBe('neutral');
     expect(statValue('Spent')).toBe('$1,694.82');
     expect(statValue('Planned')).toBe('$2,270.00');
     expect(document.body.textContent).not.toContain('-$1,694.82');
@@ -402,7 +432,8 @@ describe('first expense, no plan', () => {
       'aria-valuetext',
       '$82.47 of $50.00, over by $32.47',
     );
-    expect(within(item('Groceries')).getByText('Over budget')).toHaveAttribute('data-variant', 'danger');
+    expect(within(item('Groceries')).getByText('Over budget')).toBeInTheDocument();
+    expect(item('Groceries').querySelector('span[data-tone]')).toHaveAttribute('data-tone', 'negative');
     expect(within(item('Groceries')).queryByText('No plan set')).not.toBeInTheDocument();
     expect(screen.getAllByRole('progressbar')).toHaveLength(1);
     expect(screen.getAllByText('No plan set')).toHaveLength(4);
@@ -422,9 +453,9 @@ describe('no categories', () => {
 
   it('still shows the five Stats', async () => {
     await show(state);
-    expect(statLabels()).toEqual(['Income', 'Planned', 'Spent', 'Left to spend', 'Unplanned money']);
+    expect(statLabels()).toEqual(['Income', 'Planned', 'Spent', 'Left to spend']);
     expect(statValue('Planned')).toBe('$0.00');
-    expect(statValue('Unplanned money')).toBe('$3,200.00');
+    expect(bannerValue()).toBe('$3,200.00');
   });
 
   it('does not show the empty-state line when categories exist', async () => {
@@ -442,7 +473,7 @@ describe('removed category', () => {
     expect(screen.queryByRole('progressbar', { name: 'Eating out' })).toBeNull();
     expect(statValue('Spent')).toBe('$1,694.82');
     expect(statValue('Planned')).toBe('$2,170.00');
-    expect(statValue('Unplanned money')).toBe('$1,030.00');
+    expect(bannerValue()).toBe('$1,030.00');
     expect(
       screen.getByText(
         'The Spent total includes $112.35 from removed categories, which are not listed above.',
@@ -529,7 +560,7 @@ describe('large amounts', () => {
       'aria-valuetext',
       '$0.00 of $999,999,999,999.99',
     );
-    expect(screen.getByText('$999,999,999,999.99 left')).toBeInTheDocument();
+    expect(available('Big')).toBe('$999,999,999,999.99');
   });
 });
 
@@ -552,9 +583,11 @@ describe('figures equal lib/budget results', () => {
       expect(statValue('Planned')).toBe(formatMoney(totals.plannedCents));
       expect(statValue('Spent')).toBe(formatMoney(totals.spentCents));
       expect(statValue('Left to spend')).toBe(totals.hasIncome ? formatMoney(totals.leftToSpendCents) : 'Not set');
-      expect(statValue('Unplanned money')).toBe(totals.hasIncome ? formatMoney(totals.unplannedCents) : 'Not set');
+      expect(bannerValue()).toBe(totals.hasIncome ? formatMoney(totals.unplannedCents) : 'Not set');
       expect(tone('Left to spend')).toBe(totals.hasIncome && totals.leftToSpendCents < 0 ? 'bad' : 'neutral');
-      expect(tone('Unplanned money')).toBe(totals.hasIncome && totals.unplannedCents < 0 ? 'bad' : 'neutral');
+      expect(bannerTone()).toBe(
+        !totals.hasIncome ? 'neutral' : totals.unplannedCents < 0 ? 'negative' : totals.unplannedCents === 0 ? 'zero' : 'positive',
+      );
       const summaries = getCategorySummaries(state);
       expect(screen.queryAllByRole('progressbar')).toHaveLength(summaries.filter((s) => s.hasPlan).length);
       expect(screen.queryAllByText('No plan set')).toHaveLength(summaries.filter((s) => !s.hasPlan).length);
@@ -571,7 +604,7 @@ describe('figures equal lib/budget results', () => {
             ? `${spent} of ${planned}, over by ${formatMoney(s.spentCents - s.category.plannedCents)}`
             : `${spent} of ${planned}`;
           expect(bar).toHaveAttribute('aria-valuetext', expected);
-          if (!s.isOverBudget) expect(within(li).getByText(`${formatMoney(s.remainingCents)} left`)).toBeInTheDocument();
+          if (!s.isOverBudget) expect(li.querySelector('span[data-tone]')?.textContent).toBe(formatMoney(s.remainingCents));
         } else {
           expect(within(li).getByText(`Spent ${formatMoney(s.spentCents)}`)).toBeInTheDocument();
         }
@@ -590,7 +623,7 @@ describe('figures equal lib/budget results', () => {
 });
 
 describe('structure and accessibility', () => {
-  it('has Summary and Spending by category as labelled regions with h2 headings under one h1', async () => {
+  it('has the banner, Summary, the chart, Spending by category and Recent expenses as labelled regions with h2 headings under one h1', async () => {
     await show(SCENARIO);
     expect(screen.getByRole('region', { name: 'Summary' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Spending by category' })).toBeInTheDocument();
@@ -599,8 +632,11 @@ describe('structure and accessibility', () => {
     const levels = screen.getAllByRole('heading').map((h) => [h.tagName, h.textContent]);
     expect(levels).toEqual([
       ['H1', 'Budget Kit'],
+      ['H2', 'Ready to assign'],
       ['H2', 'Summary'],
+      ['H2', 'Where your money went'],
       ['H2', 'Spending by category'],
+      ['H2', 'Recent expenses'],
     ]);
   });
 
@@ -613,11 +649,15 @@ describe('structure and accessibility', () => {
     expect(html).toBe('');
   });
 
-  it('has nothing focusable and Tab moves nowhere', async () => {
+  it('has only the Assign money and See all buttons as tab stops, in that order', async () => {
     const { container, user } = await show(SCENARIO);
     expect(
-      container.querySelectorAll('a[href], button, input, select, textarea, [tabindex], [contenteditable]'),
+      container.querySelectorAll('a[href], input, select, textarea, [tabindex], [contenteditable]'),
     ).toHaveLength(0);
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Assign money' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'See all' })).toHaveFocus();
     await user.tab();
     expect(document.body).toHaveFocus();
   });
@@ -687,9 +727,9 @@ describe('source rules', () => {
     expect(dashboard).not.toMatch(/parseFloat|toFixed|Number\(|parseInt|\*\s*100|\/\s*100/);
   });
 
-  it('negates only the two negative figures for the sentences and does no other money arithmetic', () => {
+  it('negates only Left to spend for its sentence and does no other money arithmetic (Ready to assign negates its own)', () => {
     expect(dashboard).not.toMatch(/\w\s[-+*/%]\s\w/);
-    expect(dashboard.match(/-\s*(leftToSpendCents|unplannedCents)/g)).toHaveLength(2);
+    expect(dashboard.match(/-\s*(leftToSpendCents|unplannedCents)/g)).toHaveLength(1);
     expect(dashboard).not.toMatch(/\bMath\./);
   });
 
@@ -707,13 +747,13 @@ describe('source rules', () => {
     expect(dashboard).not.toMatch(/@budget-kit\/ui\/src/);
   });
 
-  it('uses only layout Tailwind classes on plain elements and no className on library components except self-* on Badge', () => {
+  it('uses only layout and text Tailwind classes on plain elements and no className on library components', () => {
     const classNames = Array.from(dashboard.matchAll(/className="([^"]*)"/g)).flatMap((m) => (m[1] ?? '').split(/\s+/));
     for (const cls of classNames) {
-      expect(cls).toMatch(/^(sm:)?(flex|grid|gap-|p-|px-|py-|m|list-none|grid-cols-|flex-col|items-|self-|justify-|max-w-|w-full)/);
+      expect(cls).toMatch(/^((sm|lg):)?(flex|grid|gap-|p-|px-|py-|m|list-none|grid-cols-|flex-col|items-|self-|justify-|max-w-|w-full|text-sm|text-text|font-semibold)/);
     }
-    expect(dashboard).not.toMatch(/<(Stat|Card|ProgressBar)\b[^>]*className/);
-    expect(dashboard).toMatch(/sm:grid-cols-2/);
+    expect(dashboard).not.toMatch(/<(Stat|Card|ProgressBar|Badge|MoneyPill)\b[^>]*className/);
+    expect(dashboard).toMatch(/lg:grid-cols-2/);
   });
 
   it('OverviewPage imports and mounts Dashboard once', () => {

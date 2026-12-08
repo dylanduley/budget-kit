@@ -202,6 +202,25 @@ export function addExpense(state: BudgetState, input: NewExpense, id: string): B
   return { ...state, expenses: [...state.expenses, expense] };
 }
 
+export function updateExpense(state: BudgetState, id: string, input: NewExpense): BudgetState {
+  assertAmount(input.amountCents, 1);
+  if (!isDateInMonth(input.date, state.month)) {
+    throw new RangeError(`Date ${input.date} is not in ${state.month}`);
+  }
+  if (!state.expenses.some((expense) => expense.id === id)) return state;
+  if (!state.categories.some((category) => category.id === input.categoryId)) {
+    throw new Error(`Unknown category: ${input.categoryId}`);
+  }
+  return {
+    ...state,
+    expenses: state.expenses.map((expense) =>
+      expense.id === id
+        ? { id, categoryId: input.categoryId, amountCents: input.amountCents, note: input.note.trim(), date: input.date }
+        : expense,
+    ),
+  };
+}
+
 export function deleteExpense(state: BudgetState, id: string): BudgetState {
   if (!state.expenses.some((expense) => expense.id === id)) return state;
   return { ...state, expenses: state.expenses.filter((expense) => expense.id !== id) };

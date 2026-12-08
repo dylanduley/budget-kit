@@ -79,8 +79,8 @@ function plannedFields(): Record<string, string> {
 }
 
 function monthLabel(): string {
-  const header = document.querySelector('header');
-  const label = within(header as HTMLElement).queryByText(/^(January|February|March|April|May|June|July|August|September|October|November|December) \d{4}$/);
+  // The month switcher sits in the page header, inside main.
+  const label = within(screen.getByRole('main')).queryByText(/^(January|February|March|April|May|June|July|August|September|October|November|December) \d{4}$/);
   return label?.textContent ?? '';
 }
 
@@ -142,9 +142,9 @@ function expectFirstScenarioFigures(): void {
   expectStat('Planned', '$2,270.00');
   expectStat('Spent', '$1,694.82');
   expectStat('Left to spend', '$1,505.18');
-  expectStat('Unplanned money', '$930.00');
+  expect(region('Ready to assign')).toHaveTextContent('$930.00');
   expect(screen.getByRole('progressbar', { name: 'Groceries' })).toHaveAttribute('aria-valuetext', '$82.47 of $400.00');
-  expect(within(categoryItem('Groceries')).getByText('$317.53 left')).toBeInTheDocument();
+  expect(categoryItem('Groceries')).toHaveTextContent('Available$317.53');
   expect(screen.getByRole('progressbar', { name: 'Eating out' })).toHaveAttribute(
     'aria-valuetext',
     '$112.35 of $100.00, over by $12.35',
@@ -269,7 +269,8 @@ describe('refresh keeps everything on each of the four paths', () => {
     switch (path) {
       case '/':
         return {
-          stats: ['Income', 'Planned', 'Spent', 'Left to spend', 'Unplanned money'].map(statText),
+          stats: ['Income', 'Planned', 'Spent', 'Left to spend'].map(statText),
+          readyToAssign: region('Ready to assign').textContent,
           categories: within(region('Spending by category'))
             .getAllByRole('listitem')
             .map((li) => li.textContent),

@@ -5,10 +5,9 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 
-import { NavBar, StatusMessage } from '@budget-kit/ui';
+import { AppFrame, NavBar, StatusMessage } from '@budget-kit/ui';
 
 import { AddExpense } from '@/features/expenses/AddExpense';
-import { MonthSwitcher } from '@/features/month/MonthSwitcher';
 import { useBudget } from '@/state/BudgetProvider';
 
 import { NAV_ITEMS } from './navItems';
@@ -33,25 +32,17 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
   }, [replaced]);
 
   return (
-    <>
-      <header className="mx-auto flex max-w-3xl flex-col gap-2 px-4 pt-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-semibold text-text">Budget Kit</p>
-          {ready ? <AddExpense /> : null}
-        </div>
-        <NavBar label="Main" items={NAV_ITEMS} currentHref={pathname} linkComponent={Link} />
-        <MonthSwitcher />
-      </header>
-      <main
-        className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6"
-        aria-busy={ready ? undefined : 'true'}
-      >
-        {budget.status === 'ready' && budget.loadStatus === 'invalid' ? (
-          <StatusMessage message={showReplaced ? REPLACED_MESSAGE : INVALID_MESSAGE} />
-        ) : null}
-        {budget.status === 'ready' && budget.loadStatus === 'unavailable' ? <p>{UNAVAILABLE_MESSAGE}</p> : null}
-        {children}
-      </main>
-    </>
+    <AppFrame
+      brand="Budget Kit"
+      action={ready ? <AddExpense /> : null}
+      sidebar={<NavBar label="Main" variant="sidebar" items={NAV_ITEMS} currentHref={pathname} linkComponent={Link} />}
+      mainProps={{ 'aria-busy': ready ? undefined : 'true' }}
+    >
+      {budget.status === 'ready' && budget.loadStatus === 'invalid' ? (
+        <StatusMessage message={showReplaced ? REPLACED_MESSAGE : INVALID_MESSAGE} />
+      ) : null}
+      {budget.status === 'ready' && budget.loadStatus === 'unavailable' ? <p>{UNAVAILABLE_MESSAGE}</p> : null}
+      {children}
+    </AppFrame>
   );
 }

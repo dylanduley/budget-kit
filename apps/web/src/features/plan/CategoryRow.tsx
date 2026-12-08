@@ -3,10 +3,12 @@
 import { useRef, useState } from 'react';
 import type { ReactElement, Ref } from 'react';
 
-import { Button, MoneyField, TextField } from '@budget-kit/ui';
+import { Button, Icon, MoneyField, MoneyPill, SwatchDot, TextField } from '@budget-kit/ui';
 import type { MoneyParseResult } from '@budget-kit/ui';
 
 import { type BudgetState, type Category, categoryLabel, categoryNameError } from '@/lib/budget';
+import { formatMoney } from '@/lib/format';
+import { availableTone } from '@/lib/insights';
 import type { BudgetActions } from '@/state/BudgetProvider';
 
 import { actionMessage, draftFromCents } from './actionMessage';
@@ -14,6 +16,7 @@ import { actionMessage, draftFromCents } from './actionMessage';
 export interface CategoryRowProps {
   category: Category;
   position: number;
+  spentCents: number;
   state: BudgetState;
   actions: BudgetActions;
   registerRemove: (id: string, element: HTMLButtonElement | null) => void;
@@ -24,6 +27,7 @@ export interface CategoryRowProps {
 export function CategoryRow({
   category,
   position,
+  spentCents,
   state,
   actions,
   registerRemove,
@@ -83,30 +87,48 @@ export function CategoryRow({
 
   const plannedRef: Ref<HTMLInputElement> = (element) => registerPlanned(id, element);
 
+  const availableCents = category.plannedCents - spentCents;
+  const tone = availableTone(category.plannedCents, spentCents);
+
   return (
-    <li className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
-      <TextField
-        label={`Category ${position} name`}
-        value={nameDraft}
-        error={nameError ?? undefined}
-        onChange={(event) => handleNameChange(event.target.value)}
-        onBlur={handleNameBlur}
-      />
+    <li className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
+      <div className="flex items-end gap-3 sm:col-span-4">
+        <div className="flex p-3">
+          <SwatchDot colorIndex={position - 1} />
+        </div>
+        <TextField
+          className="w-full"
+          label={`Category ${position} name`}
+          value={nameDraft}
+          error={nameError ?? undefined}
+          onChange={(event) => handleNameChange(event.target.value)}
+          onBlur={handleNameBlur}
+        />
+      </div>
       <MoneyField
         ref={plannedRef}
+        className="sm:col-span-3"
         label={`Category ${position} planned (USD)`}
         value={plannedDraft}
         error={plannedError ?? undefined}
         validateOn="change"
         onChange={handlePlannedChange}
       />
-      <div className="flex flex-col items-start gap-2">
+      <div className="flex items-center justify-between gap-3 sm:col-span-3 sm:flex-col sm:items-end sm:gap-1">
+        <p className="text-sm text-text-muted">Spent {formatMoney(spentCents)}</p>
+        <p className="text-sm text-text-muted">
+          {availableCents < 0 ? 'Overspent ' : 'Available '}
+          <MoneyPill tone={tone}>{formatMoney(availableCents)}</MoneyPill>
+        </p>
+      </div>
+      <div className="flex flex-col items-start gap-2 sm:col-span-2 sm:items-end">
         <Button
           ref={(element) => registerRemove(id, element)}
           variant="ghost"
           aria-label={`Remove ${categoryLabel(state, id)}`}
           onClick={() => setRemoveError(onRemove(id))}
         >
+          <Icon name="trash" size={16} />
           Remove
         </Button>
         {removeError === null ? null : (

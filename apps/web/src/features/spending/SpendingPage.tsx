@@ -2,7 +2,10 @@
 
 import type { ReactElement } from 'react';
 
+import { PageHeader } from '@budget-kit/ui';
+
 import { ExpenseList } from '@/features/expenses/ExpenseList';
+import { MonthNotes, MonthSwitcher } from '@/features/month/MonthSwitcher';
 import { useBudget } from '@/state/BudgetProvider';
 
 export function SpendingPage(): ReactElement {
@@ -11,7 +14,7 @@ export function SpendingPage(): ReactElement {
   if (budget.status === 'loading') {
     return (
       <>
-        <h1 className="text-2xl font-semibold text-text">Spending</h1>
+        <PageHeader title="Spending" />
         <p>Loading your budget…</p>
       </>
     );
@@ -19,7 +22,8 @@ export function SpendingPage(): ReactElement {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold text-text">Spending</h1>
+      <PageHeader title="Spending" subtitle="Every expense this month, newest first." actions={<MonthSwitcher />} />
+      <MonthNotes />
       <ExpenseList />
     </>
   );

@@ -7,6 +7,7 @@ import {
   addExpense,
   deleteExpense,
   removeCategory,
+  updateExpense,
   setIncome,
   updateCategory,
 } from '@/lib/budget';
@@ -17,6 +18,7 @@ export type BudgetAction =
   | { type: 'updateCategory'; id: string; patch: CategoryPatch }
   | { type: 'removeCategory'; id: string }
   | { type: 'addExpense'; input: NewExpense; id: string }
+  | { type: 'updateExpense'; id: string; input: NewExpense }
   | { type: 'deleteExpense'; id: string };
 
 export function budgetReducer(state: BudgetState, action: BudgetAction): BudgetState {
@@ -31,6 +33,8 @@ export function budgetReducer(state: BudgetState, action: BudgetAction): BudgetS
       return removeCategory(state, action.id);
     case 'addExpense':
       return addExpense(state, action.input, action.id);
+    case 'updateExpense':
+      return updateExpense(state, action.id, action.input);
     case 'deleteExpense':
       return deleteExpense(state, action.id);
   }

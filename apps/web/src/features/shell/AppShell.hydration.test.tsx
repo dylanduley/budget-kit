@@ -76,7 +76,7 @@ describe.each(CASES)('%s server render', (path, h1, Page) => {
     setTestPathname(path);
     const html = renderToString(app(seeded(), Page));
     expect(html).toContain('Loading your budget…');
-    for (const name of ['Overview', 'Spending', 'Plan', 'History']) expect(html).toContain(`>${name}</a>`);
+    for (const name of ['Overview', 'Spending', 'Plan', 'History']) expect(html).toContain(`>${name}</span></a>`);
     expect(html).toContain(`>${h1}</h1>`);
     expect(html).not.toContain('November 2026');
     expect(html).not.toContain('Add expense');

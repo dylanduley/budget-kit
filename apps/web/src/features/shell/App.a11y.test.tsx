@@ -147,7 +147,8 @@ const UNAVAILABLE_TEXT =
   "This browser isn't letting the app save, so your changes will be lost when you close the page.";
 const V1_RAW = JSON.stringify({ version: 1, state: SCENARIO });
 // The month switcher is hidden on History, so the viewed month can only be read from the header elsewhere.
-const headerHas = (text: string): HTMLElement => within(pageBanners()[0] as HTMLElement).getByText(text);
+// The month switcher sits in the page header inside main.
+const headerHas = (text: string): HTMLElement => within(screen.getByRole('main')).getByText(text, { selector: '[aria-live]' });
 
 const STATES: AppState[] = [
   { name: 'first run', options: {} },
@@ -434,12 +435,15 @@ describe('landmarks on every path', () => {
 // ---------------------------------------------------------------- headings
 
 describe('headings (populated SCENARIO)', () => {
-  it('/: h1 Overview, h2 Summary and Spending by category, nothing else', () => {
+  it('/: h1 Overview, h2 Ready to assign, Summary, Where your money went, Spending by category, Recent expenses', () => {
     renderApp({ state: SCENARIO, path: '/' });
     expect(headingList()).toEqual([
       [1, 'Overview'],
+      [2, 'Ready to assign'],
       [2, 'Summary'],
+      [2, 'Where your money went'],
       [2, 'Spending by category'],
+      [2, 'Recent expenses'],
     ]);
   });
 
@@ -451,10 +455,11 @@ describe('headings (populated SCENARIO)', () => {
     ]);
   });
 
-  it('/plan: h1 Plan, h2 Income and Categories; no h3 Suggestions when every suggestion is used', () => {
+  it('/plan: h1 Plan, h2 Ready to assign, Income and Categories; no h3 Suggestions when every suggestion is used', () => {
     renderApp({ state: SCENARIO, path: '/plan' });
     expect(headingList()).toEqual([
       [1, 'Plan'],
+      [2, 'Ready to assign'],
       [2, 'Income'],
       [2, 'Categories'],
     ]);
@@ -464,6 +469,7 @@ describe('headings (populated SCENARIO)', () => {
     const { user } = renderApp({ state: { ...SCENARIO, categories: SCENARIO.categories.slice(0, 4), expenses: [] }, path: '/plan' });
     expect(headingList()).toEqual([
       [1, 'Plan'],
+      [2, 'Ready to assign'],
       [2, 'Income'],
       [2, 'Categories'],
       [3, 'Suggestions'],
@@ -477,19 +483,21 @@ describe('headings (populated SCENARIO)', () => {
 
   // The card is "Your months", not the specced "Months": the table caption is "Months", and two regions with
   // the same name would fail axe's landmark-unique rule.
-  it('/history: h1 History, h2 Your months and Start over; the table is named Months; each region name is unique', () => {
+  it('/history: h1 History, h2 Income and spending, Your months, Back up your data and Start over; the table is named Months; each region name is unique', () => {
     renderApp({ state: SCENARIO, path: '/history' });
     expect(headingList()).toEqual([
       [1, 'History'],
+      [2, 'Income and spending'],
       [2, 'Your months'],
+      [2, 'Back up your data'],
       [2, 'Start over'],
     ]);
     expect(screen.getAllByRole('table', { name: 'Months' })).toHaveLength(1);
     // The table's scroll wrapper is the region named Months (from the caption).
     const regions = screen.getAllByRole('region');
     const names = regions.map((r) => r.getAttribute('aria-label') ?? document.getElementById(r.getAttribute('aria-labelledby') ?? '')?.textContent);
-    expect([...names].sort()).toEqual(['Months', 'Start over', 'Your months']);
-    for (const name of ['Months', 'Your months', 'Start over']) expect(screen.getAllByRole('region', { name })).toHaveLength(1);
+    expect([...names].sort()).toEqual(['Back up your data', 'Income and spending', 'Months', 'Start over', 'Your months']);
+    for (const name of ['Months', 'Your months', 'Start over', 'Back up your data', 'Income and spending']) expect(screen.getAllByRole('region', { name })).toHaveLength(1);
   });
 
   it.each(STATES.filter((s) => s.dialog === undefined).map((s) => [s.name, s] as const))(
@@ -512,24 +520,25 @@ describe('headings (populated SCENARIO)', () => {
 describe('DOM order', () => {
   const before = (a: Element, b: Element): boolean => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 
-  it('the banner (name, Add expense, Main nav, month switcher) comes before main on every path', () => {
+  it('the banner (name, Add expense, Main nav) comes before main, and the month switcher follows the h1 in main', () => {
     for (const path of ['/', '/spending', '/plan'] as const) {
       const view = renderApp({ state: SCENARIO, path });
       const banner = pageBanners()[0] as HTMLElement;
       const links = within(banner).getAllByRole('link');
-      const previous = within(banner).getByRole('button', { name: 'Previous month' });
       const add = within(banner).getByRole('button', { name: 'Add expense' });
-      expect(before(links[3] as HTMLElement, previous), path).toBe(true);
+      const main = screen.getByRole('main');
+      const previous = within(main).getByRole('button', { name: 'Previous month' });
       expect(before(add, links[0] as HTMLElement), path).toBe(true);
-      expect(before(banner, screen.getByRole('main')), path).toBe(true);
+      expect(before(banner, main), path).toBe(true);
+      expect(before(screen.getByRole('heading', { level: 1 }), previous), path).toBe(true);
       view.unmount();
     }
   });
 
-  it('/history has no month switcher in the banner (decision 15) but still has Add expense', () => {
+  it('/history has no month switcher (decision 15) but still has Add expense', () => {
     renderApp({ state: SCENARIO, path: '/history' });
     const banner = pageBanners()[0] as HTMLElement;
-    expect(within(banner).queryByRole('button', { name: 'Previous month' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Previous month' })).not.toBeInTheDocument();
     expect(within(banner).getByRole('button', { name: 'Add expense' })).toBeInTheDocument();
   });
 

@@ -2,7 +2,11 @@
 
 import type { ReactElement } from 'react';
 
+import { PageHeader } from '@budget-kit/ui';
+
+import { BackupCard } from '@/features/history/BackupCard';
 import { DeleteAllData } from '@/features/history/DeleteAllData';
+import { HistoryInsights } from '@/features/history/HistoryInsights';
 import { MonthsTable } from '@/features/history/MonthsTable';
 import { useBudget } from '@/state/BudgetProvider';
 
@@ -12,7 +16,7 @@ export function HistoryPage(): ReactElement {
   if (budget.status === 'loading') {
     return (
       <>
-        <h1 className="text-2xl font-semibold text-text">History</h1>
+        <PageHeader title="History" />
         <p>Loading your budget…</p>
       </>
     );
@@ -20,9 +24,13 @@ export function HistoryPage(): ReactElement {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold text-text">History</h1>
+      <PageHeader title="History" subtitle="How every month you have tracked turned out." />
+      <HistoryInsights />
       <MonthsTable />
-      <DeleteAllData />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <BackupCard />
+        <DeleteAllData />
+      </div>
     </>
   );
 }

@@ -458,7 +458,7 @@ describe('savedDataReplaced is unchanged', () => {
 });
 
 describe('the public context is unchanged', () => {
-  it('has exactly the documented keys and seven actions', async () => {
+  it('has exactly the documented keys and eight actions', async () => {
     const view = renderWithBudget(<Probe />, { storage: createMemoryStorage({ [STORAGE_KEY]: V1 }) });
     await screen.findByText('status: ready');
     expect(Object.keys(ready()).sort()).toEqual(
@@ -468,7 +468,7 @@ describe('the public context is unchanged', () => {
       ].sort(),
     );
     expect(Object.keys(ready().actions).sort()).toEqual(
-      ['setIncome', 'addCategory', 'updateCategory', 'removeCategory', 'addExpense', 'deleteExpense', 'deleteAllData'].sort(),
+      ['setIncome', 'addCategory', 'updateCategory', 'removeCategory', 'addExpense', 'updateExpense', 'deleteExpense', 'deleteAllData'].sort(),
     );
     view.unmount();
   });

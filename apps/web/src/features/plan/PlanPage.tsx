@@ -2,10 +2,15 @@
 
 import type { ReactElement } from 'react';
 
+import { PageHeader } from '@budget-kit/ui';
+
+import { getTotals } from '@/lib/budget';
+import { MonthNotes, MonthSwitcher } from '@/features/month/MonthSwitcher';
 import { useBudget } from '@/state/BudgetProvider';
 
 import { CategoriesCard } from './CategoriesCard';
 import { IncomeCard } from './IncomeCard';
+import { ReadyToAssign } from './ReadyToAssign';
 
 export function PlanPage(): ReactElement {
   const budget = useBudget();
@@ -13,7 +18,7 @@ export function PlanPage(): ReactElement {
   if (budget.status === 'loading') {
     return (
       <>
-        <h1 className="text-2xl font-semibold text-text">Plan</h1>
+        <PageHeader title="Plan" />
         <p>Loading your budget…</p>
       </>
     );
@@ -22,7 +27,9 @@ export function PlanPage(): ReactElement {
   const key = `${budget.viewedMonth}:${budget.generation}`;
   return (
     <>
-      <h1 className="text-2xl font-semibold text-text">Plan</h1>
+      <PageHeader title="Plan" subtitle="Give every dollar a job." actions={<MonthSwitcher />} />
+      <MonthNotes />
+      <ReadyToAssign totals={getTotals(budget.state)} />
       <IncomeCard key={`income:${key}`} />
       <CategoriesCard key={`categories:${key}`} />
     </>

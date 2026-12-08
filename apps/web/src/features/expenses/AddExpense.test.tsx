@@ -999,16 +999,16 @@ describe('source rules', () => {
       .replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
 
   it('the feature folder contains the screen files being checked', () => {
-    expect(files).toEqual(expect.arrayContaining(['AddExpense.tsx', 'expenseForm.ts']));
+    expect(files).toEqual(expect.arrayContaining(['AddExpense.tsx', 'ExpenseDialogForm.tsx', 'expenseForm.ts']));
   });
 
-  it.each(['AddExpense.tsx', 'expenseForm.ts'])('%s has no native button, input, select, textarea, dialog, table or style prop', (name) => {
+  it.each(['AddExpense.tsx', 'ExpenseDialogForm.tsx', 'expenseForm.ts'])('%s has no native button, input, select, textarea, dialog, table or style prop', (name) => {
     expect(code(name)).not.toMatch(/<(button|input|select|textarea|dialog|table)[\s>/]/);
     expect(code(name)).not.toMatch(/\bstyle\s*=/);
     expect(code(name)).not.toMatch(/\bany\b|@ts-ignore|@ts-expect-error/);
   });
 
-  it.each(['AddExpense.tsx', 'expenseForm.ts'])('%s does no float math on amounts and never sets allowNegative', (name) => {
+  it.each(['AddExpense.tsx', 'ExpenseDialogForm.tsx', 'expenseForm.ts'])('%s does no float math on amounts and never sets allowNegative', (name) => {
     const text = code(name);
     expect(text).not.toMatch(/parseFloat|toFixed|Number\(|\*\s*100|\/\s*100|allowNegative/);
     expect(text).not.toMatch(/new Date|Date\.now/);
@@ -1018,16 +1018,18 @@ describe('source rules', () => {
     expect(code('AddExpense.tsx')).not.toMatch(/formatCents|toLocaleString|Intl\./);
   });
 
-  it('role=alert appears once in AddExpense.tsx, on the action-error paragraph; no role=status or aria-live', () => {
-    const text = code('AddExpense.tsx');
+  it('role=alert appears once in the form (ExpenseDialogForm.tsx), on the action-error paragraph; no role=status or aria-live', () => {
+    expect(code('AddExpense.tsx')).not.toMatch(/role="alert"|role="status"|aria-live/);
+    const text = code('ExpenseDialogForm.tsx');
     expect(text.match(/role="alert"/g)).toHaveLength(1);
     expect(text).toMatch(/<p role="alert" data-part="action-error">/);
     expect(text).not.toMatch(/role="status"|aria-live/);
     expect(code('expenseForm.ts')).not.toMatch(/role=|aria-live/);
   });
 
-  it('every actions.* call in AddExpense.tsx is inside a try block with a catch', () => {
-    const text = code('AddExpense.tsx');
+  it('every actions.* call in the form (ExpenseDialogForm.tsx) is inside a try block with a catch', () => {
+    expect(code('AddExpense.tsx')).not.toMatch(/actions\.\w+\(/);
+    const text = code('ExpenseDialogForm.tsx');
     const calls = [...text.matchAll(/actions\.\w+\(/g)];
     expect(calls.length).toBeGreaterThan(0);
     for (const call of calls) {
@@ -1040,20 +1042,22 @@ describe('source rules', () => {
     }
   });
 
-  it('library components carry only self-*, w-full, justify-self-* or col-span-* classes (self-start allowed on the trigger)', () => {
-    const text = code('AddExpense.tsx');
-    const tags = [...text.matchAll(/<(Button|MoneyField|Select|TextField|Dialog)\b[^>]*?className="([^"]*)"/g)];
-    expect(tags.length).toBeGreaterThan(0);
-    for (const tag of tags) {
-      for (const cls of (tag[2] ?? '').split(/\s+/).filter(Boolean)) {
-        expect(cls).toMatch(/^(self-[\w-]+|w-full|justify-self-[\w-]+|col-span-[\w-]+)$/);
+  it('library components carry only self-*, w-full, justify-self-* or col-span-* classes; the trigger has none (the AppFrame action slot sizes it)', () => {
+    for (const name of ['AddExpense.tsx', 'ExpenseDialogForm.tsx']) {
+      const text = code(name);
+      const tags = [...text.matchAll(/<(Button|MoneyField|Select|TextField|Dialog)\b[^>]*?className="([^"]*)"/g)];
+      for (const tag of tags) {
+        for (const cls of (tag[2] ?? '').split(/\s+/).filter(Boolean)) {
+          expect(cls).toMatch(/^(self-[\w-]+|w-full|justify-self-[\w-]+|col-span-[\w-]+)$/);
+        }
       }
     }
-    expect(text).toMatch(/<Button className="self-start"/);
+    expect(code('AddExpense.tsx')).not.toMatch(/<Button className=/);
   });
 
   it("'use client' only on AddExpense.tsx, not on the pure expenseForm.ts", () => {
     expect(source('AddExpense.tsx').startsWith("'use client';")).toBe(true);
+    expect(source('ExpenseDialogForm.tsx').startsWith("'use client';")).toBe(true);
     expect(source('expenseForm.ts')).not.toMatch(/use client/);
   });
 
