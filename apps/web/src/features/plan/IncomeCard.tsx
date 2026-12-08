@@ -34,14 +34,16 @@ export function IncomeCard(): ReactElement | null {
   }
 
   return (
-    <Card title="Income">
-      <MoneyField
-        label="Monthly income (USD)"
-        value={draft}
-        error={error ?? undefined}
-        validateOn="change"
-        onChange={handleChange}
-      />
+    <Card title="Income" description="What you expect to earn this month. Everything you plan comes out of this.">
+      <div className="max-w-sm">
+        <MoneyField
+          label="Monthly income (USD)"
+          value={draft}
+          error={error ?? undefined}
+          validateOn="change"
+          onChange={handleChange}
+        />
+      </div>
     </Card>
   );
 }

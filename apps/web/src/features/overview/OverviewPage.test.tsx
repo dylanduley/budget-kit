@@ -20,8 +20,8 @@ describe('Overview page: first run', () => {
     expect(screen.getByText(WELCOME)).toBeInTheDocument();
     expect(stat('Left to spend')).toHaveTextContent('Not set');
     expect(stat('Left to spend')).toHaveTextContent(INCOME_PROMPT);
-    expect(stat('Unplanned money')).toHaveTextContent('Not set');
-    expect(screen.getAllByText(INCOME_PROMPT)).toHaveLength(2);
+    expect(screen.getByRole('region', { name: 'Ready to assign' })).toHaveTextContent('Not set');
+    expect(screen.getAllByText(INCOME_PROMPT)).toHaveLength(1);
     expect(screen.getByText('No categories yet. Add them on the Plan page.')).toBeInTheDocument();
   });
 
@@ -62,18 +62,20 @@ describe('Overview page: seeded SCENARIO', () => {
     expect(stat('Planned')).toHaveTextContent('$2,270.00');
     expect(stat('Spent')).toHaveTextContent('$1,694.82');
     expect(stat('Left to spend')).toHaveTextContent('$1,505.18');
-    expect(stat('Unplanned money')).toHaveTextContent('$930.00');
-    expect(stat('Unplanned money')).toHaveTextContent('Not yet assigned to a category');
+    expect(screen.getByRole('region', { name: 'Ready to assign' })).toHaveTextContent('$930.00');
+    expect(screen.getByRole('region', { name: 'Ready to assign' })).toHaveTextContent('Not yet assigned to a category');
   });
 
-  it('marks Eating out Over budget with text, and others show what is left', () => {
+  it('marks Eating out Over budget with text, and others show what is available', () => {
     renderApp({ state: SCENARIO, path: '/' });
     const card = screen.getByRole('region', { name: 'Spending by category' });
     const eatingOut = within(card).getByText('Eating out').closest('li') as HTMLElement;
     expect(within(eatingOut).getByText('Over budget')).toBeInTheDocument();
     expect(within(card).getAllByText('Over budget')).toHaveLength(1);
-    expect(within(card).getByText('$317.53 left')).toBeInTheDocument();
-    expect(within(card).getByText('$0.00 left')).toBeInTheDocument();
+    const groceries = within(card).getByText('Groceries').closest('li') as HTMLElement;
+    expect(groceries).toHaveTextContent('Available$317.53');
+    const rent = within(card).getByText('Rent').closest('li') as HTMLElement;
+    expect(rent).toHaveTextContent('Available$0.00');
   });
 
   it('has a single h1 and shows no welcome line', () => {
@@ -86,7 +88,7 @@ describe('Overview page: seeded SCENARIO', () => {
     renderApp({ state: { ...SCENARIO, incomeCents: 100000 }, path: '/' });
     expect(stat('Left to spend')).toHaveTextContent('-$694.82');
     expect(stat('Left to spend')).toHaveTextContent('Spent $694.82 more than your income');
-    expect(stat('Unplanned money')).toHaveTextContent('Planned $1,270.00 more than your income');
+    expect(screen.getByRole('region', { name: 'Ready to assign' })).toHaveTextContent('Planned $1,270.00 more than your income');
   });
 
   it('a category with no plan shows No plan set and Spent, and removed categories are counted in a line', () => {

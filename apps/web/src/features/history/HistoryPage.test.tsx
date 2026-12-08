@@ -203,11 +203,11 @@ describe("View buttons", () => {
     ).toBeInTheDocument();
   });
 
-  it("keyboard: Tab reaches each View button then Delete all data; Enter on View September 2026 works", async () => {
+  it("keyboard: Tab reaches each View button, Download backup, then Delete all data; Enter on View September 2026 works", async () => {
     const { user } = renderApp({ book: BOOK3, path: "/history" });
     const region = screen.getByRole("region", { name: "Your months" });
     const tabbed: string[] = [];
-    for (let i = 0; i < 40 && tabbed.length < 5; i += 1) {
+    for (let i = 0; i < 40 && tabbed.length < 6; i += 1) {
       await user.tab();
       const el = document.activeElement as HTMLElement;
       if (el.matches("button"))
@@ -218,6 +218,7 @@ describe("View buttons", () => {
       "View November 2026",
       "View October 2026",
       "View September 2026",
+      "Download backup",
       "Delete all data",
     ]);
     expect(region).toBeInTheDocument();

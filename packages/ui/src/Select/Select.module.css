@@ -36,6 +36,10 @@
   text-overflow: ellipsis;
 }
 
+.select:hover {
+  border-color: var(--bk-color-text-muted);
+}
+
 [data-invalid='true'] .select {
   border-color: var(--bk-color-danger);
 }

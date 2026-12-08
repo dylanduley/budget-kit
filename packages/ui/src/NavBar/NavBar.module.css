@@ -19,6 +19,7 @@
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
+  gap: var(--bk-space-2);
   min-height: var(--bk-space-10);
   padding: var(--bk-space-2) var(--bk-space-3);
   border-bottom: 2px solid transparent;
@@ -30,6 +31,7 @@
   text-decoration: none;
   color: var(--bk-color-text);
   background: var(--bk-color-bg);
+  transition: background-color 120ms ease, color 120ms ease;
 }
 
 .link:hover {
@@ -46,4 +48,75 @@
   font-weight: var(--bk-font-weight-semibold);
   color: var(--bk-color-primary-text);
   background: var(--bk-color-primary-subtle);
+}
+
+.icon {
+  color: var(--bk-color-text-muted);
+}
+
+.link[data-current='true'] .icon {
+  color: var(--bk-color-primary-text);
+}
+
+.text {
+  min-width: 0;
+}
+
+/* Sidebar: a row of pills on phones, a column of full-width links from the sm breakpoint. */
+.nav[data-variant='sidebar'] .list {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+/* Phones: an even row of tabs, icon over label. */
+.nav[data-variant='sidebar'] .item {
+  flex: 1 1 0;
+}
+
+.nav[data-variant='sidebar'] .link {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--bk-space-1);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--bk-space-2) var(--bk-space-1);
+  font-size: var(--bk-font-size-xs);
+  overflow-wrap: normal;
+}
+
+.nav[data-variant='sidebar'] .link:hover {
+  background: var(--bk-color-surface);
+}
+
+.nav[data-variant='sidebar'] .link[data-current='true'] {
+  border-bottom-color: var(--bk-color-surface-subtle);
+  background: var(--bk-color-surface-subtle);
+  box-shadow: var(--bk-shadow-indicator);
+}
+
+@media (min-width: 48rem) {
+  .nav[data-variant='sidebar'] .list {
+    flex-direction: column;
+    overflow-x: visible;
+  }
+
+  .nav[data-variant='sidebar'] .link {
+    box-sizing: border-box;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--bk-space-3);
+    padding: var(--bk-space-2) var(--bk-space-3);
+    font-size: var(--bk-font-size-md);
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link {
+    transition: none;
+  }
+}
+
+.nav[data-variant='sidebar'] .link[data-current='true']:focus-visible {
+  box-shadow: var(--bk-focus-ring);
 }

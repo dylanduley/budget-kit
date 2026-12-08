@@ -24,12 +24,13 @@ const SEPTEMBER = { ...OCTOBER, month: '2026-09', expenses: [] };
 const THREE: BudgetBook = { months: [SEPTEMBER, OCTOBER, SCENARIO] };
 
 describe('MonthSwitcher: current month', () => {
-  it('seeded BOOK, today 2026-11-14: banner shows November 2026 between Previous (enabled) and Next (disabled), no notes', () => {
+  it('seeded BOOK, today 2026-11-14: the page header shows November 2026, then Previous (enabled) and Next (disabled), no notes', () => {
     renderApp({ book: BOOK, path: '/' });
-    const banner = document.querySelector('header') as HTMLElement;
-    const row = within(banner).getByText('November 2026').parentElement as HTMLElement;
-    const order = Array.from(row.children).map((c) => c.textContent);
-    expect(order).toEqual(['Previous', 'November 2026', 'Next']);
+    const main = screen.getByRole('main');
+    const label = within(main).getByText('November 2026');
+    const buttons = label.nextElementSibling as HTMLElement;
+    // The buttons show chevron icons; their names come from aria-label.
+    expect(Array.from(buttons.children).map((c) => c.getAttribute('aria-label'))).toEqual(['Previous month', 'Next month']);
     expect(previous()).toBeEnabled();
     expect(next()).toBeDisabled();
     expect(screen.queryByText(/past month/)).not.toBeInTheDocument();

@@ -47,6 +47,7 @@ export interface BudgetActions {
   updateCategory(id: string, patch: CategoryPatch): void;
   removeCategory(id: string): void;
   addExpense(input: NewExpense): string;
+  updateExpense(id: string, input: NewExpense): void;
   deleteExpense(id: string): void;
   deleteAllData(): void;
 }
@@ -200,6 +201,7 @@ export function BudgetProvider({
         commit({ type: 'addExpense', input, id });
         return id;
       },
+      updateExpense: (id, input) => commit({ type: 'updateExpense', id, input }),
       deleteExpense: (id) => commit({ type: 'deleteExpense', id }),
       deleteAllData: () => {
         const m = current();

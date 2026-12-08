@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 
 import { useRouter } from 'next/navigation';
 
-import { Button, Card, Table, type TableColumn } from '@budget-kit/ui';
+import { Button, Card, MoneyPill, Table, type TableColumn } from '@budget-kit/ui';
 
 import { formatMonth } from '@/lib/budget';
 import { formatMoney } from '@/lib/format';
@@ -37,7 +37,14 @@ export function MonthsTable(): ReactElement | null {
       key: 'left',
       header: 'Left',
       numeric: true,
-      cell: (row) => (row.hasIncome ? formatMoney(row.leftToSpendCents) : 'Not set'),
+      cell: (row) =>
+        row.hasIncome ? (
+          <MoneyPill tone={row.leftToSpendCents < 0 ? 'negative' : row.leftToSpendCents === 0 ? 'zero' : 'positive'}>
+            {formatMoney(row.leftToSpendCents)}
+          </MoneyPill>
+        ) : (
+          'Not set'
+        ),
     },
     {
       key: 'actions',

@@ -1,32 +1,32 @@
 :root {
   /* Neutral scale (cool slate) */
   --bk-neutral-0: #ffffff;
-  --bk-neutral-50: #f6f8f9;
-  --bk-neutral-100: #eceff1;
-  --bk-neutral-200: #dce1e5;
-  --bk-neutral-300: #c2c9d0;
-  --bk-neutral-400: #7b8794;
-  --bk-neutral-500: #55626e;
-  --bk-neutral-700: #36414b;
-  --bk-neutral-900: #1b242c;
+  --bk-neutral-50: #f4f6f9;
+  --bk-neutral-100: #e9edf3;
+  --bk-neutral-200: #dbe1e9;
+  --bk-neutral-300: #c2cbd6;
+  --bk-neutral-400: #6c788c;
+  --bk-neutral-500: #4e5a6d;
+  --bk-neutral-700: #334155;
+  --bk-neutral-900: #0f172a;
 
-  /* Primary (teal) */
-  --bk-primary-50: #e3f1ef;
-  --bk-primary-200: #a9d3cf;
-  --bk-primary-600: #1f6f6b;
-  --bk-primary-700: #185a57;
-  --bk-primary-800: #124643;
+  /* Primary (blue) */
+  --bk-primary-50: #eff5ff;
+  --bk-primary-200: #bfd6fe;
+  --bk-primary-600: #2563eb;
+  --bk-primary-700: #1d4ed8;
+  --bk-primary-800: #1e40af;
 
   /* Status: -bg is a tint, -solid takes white text, -text is safe on the tint and on surfaces */
-  --bk-success-50: #e6f4ea;
-  --bk-success-600: #2a7647;
-  --bk-success-800: #1c5c37;
-  --bk-warning-50: #fcf1d8;
+  --bk-success-50: #e3f6ea;
+  --bk-success-600: #1a7f43;
+  --bk-success-800: #135c31;
+  --bk-warning-50: #fdf3d7;
   --bk-warning-600: #8a5a00;
-  --bk-warning-800: #6f4400;
-  --bk-danger-50: #fcebe8;
-  --bk-danger-600: #b3382d;
-  --bk-danger-800: #8f2018;
+  --bk-warning-800: #6b4300;
+  --bk-danger-50: #fdecea;
+  --bk-danger-600: #c03a2b;
+  --bk-danger-800: #922418;
 
   /* Semantic colors: components use these, not the raw scales */
   --bk-color-bg: var(--bk-neutral-50);
@@ -57,7 +57,7 @@
   --bk-color-danger-text: var(--bk-danger-800);
   --bk-color-on-status: var(--bk-neutral-0);
   /* Scrim behind modal dialogs */
-  --bk-color-overlay: rgb(27 36 44 / 0.5);
+  --bk-color-overlay: rgb(15 23 42 / 0.55);
 
   --bk-color-focus: var(--bk-primary-600);
   --bk-focus-ring: 0 0 0 2px var(--bk-color-surface), 0 0 0 4px var(--bk-color-focus);
@@ -79,13 +79,14 @@
   --bk-control-height-sm: var(--bk-space-8);
 
   /* Radii */
-  --bk-radius-sm: 0.25rem;
-  --bk-radius-md: 0.5rem;
-  --bk-radius-lg: 0.75rem;
+  --bk-radius-sm: 0.375rem;
+  --bk-radius-md: 0.625rem;
+  --bk-radius-lg: 1rem;
+  --bk-radius-xl: 1.25rem;
   --bk-radius-full: 9999px;
 
   /* Typography */
-  --bk-font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --bk-font-sans: 'Inter', 'InterVariable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --bk-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --bk-font-size-xs: 0.75rem;
   --bk-font-size-sm: 0.875rem;
@@ -94,14 +95,45 @@
   --bk-font-size-xl: 1.25rem;
   --bk-font-size-2xl: 1.5rem;
   --bk-font-size-3xl: 2rem;
+  --bk-font-size-4xl: 2.5rem;
   --bk-line-height-tight: 1.25;
   --bk-line-height-normal: 1.5;
   --bk-font-weight-regular: 400;
   --bk-font-weight-medium: 500;
   --bk-font-weight-semibold: 600;
+  --bk-font-weight-bold: 700;
+  --bk-letter-spacing-tight: -0.02em;
+  --bk-letter-spacing-caps: 0.06em;
 
   /* Shadows */
-  --bk-shadow-sm: 0 1px 2px rgb(27 36 44 / 0.08);
-  --bk-shadow-md: 0 2px 8px rgb(27 36 44 / 0.1);
-  --bk-shadow-lg: 0 8px 24px rgb(27 36 44 / 0.14);
+  --bk-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 1px rgb(15 23 42 / 0.04);
+  --bk-shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 4px rgb(15 23 42 / 0.04);
+  /* Marks the current link in a vertical navigation list. */
+  --bk-shadow-indicator: inset 3px 0 0 var(--bk-color-primary);
+  --bk-shadow-lg: 0 20px 40px -12px rgb(15 23 42 / 0.25), 0 4px 12px rgb(15 23 42 / 0.08);
+
+  /* Inverse surfaces (the app sidebar). AppFrame maps these onto the semantic colors inside it. */
+  --bk-inverse-bg: #0d1a30;
+  --bk-inverse-surface: #16263f;
+  --bk-inverse-surface-subtle: #20355a;
+  --bk-inverse-text: #f1f5fb;
+  --bk-inverse-text-muted: #aebbd0;
+  --bk-inverse-border: #2a3d5f;
+  --bk-inverse-border-strong: #7d90b3;
+  --bk-inverse-primary: #a9cbff;
+  --bk-inverse-primary-hover: #cfe1ff;
+  --bk-inverse-primary-active: #8bb8ff;
+  --bk-inverse-on-primary: #0d1a30;
+  --bk-inverse-primary-text: #c4dbff;
+
+  /* Categorical chart colors: 3:1 against surfaces, assigned to categories in order */
+  --bk-chart-1: #2563eb;
+  --bk-chart-2: #0e8a7d;
+  --bk-chart-3: #d9480f;
+  --bk-chart-4: #b5307a;
+  --bk-chart-5: #a86a12;
+  --bk-chart-6: #6d7c00;
+  --bk-chart-7: #56637a;
+  --bk-chart-8: #0b7aa6;
+  --bk-chart-other: #8a94a6;
 }

@@ -30,6 +30,7 @@ export function renderWithFakeBudget(
     updateCategory: vi.fn<BudgetActions['updateCategory']>(overrides.updateCategory ?? (() => undefined)),
     removeCategory: vi.fn<BudgetActions['removeCategory']>(overrides.removeCategory ?? (() => undefined)),
     addExpense: vi.fn<BudgetActions['addExpense']>(overrides.addExpense ?? (() => 'fake-id')),
+    updateExpense: vi.fn<BudgetActions['updateExpense']>(overrides.updateExpense ?? (() => undefined)),
     deleteExpense: vi.fn<BudgetActions['deleteExpense']>(overrides.deleteExpense ?? (() => undefined)),
     deleteAllData: vi.fn<BudgetActions['deleteAllData']>(overrides.deleteAllData ?? (() => undefined)),
   };

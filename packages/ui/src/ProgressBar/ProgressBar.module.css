@@ -36,7 +36,7 @@
 }
 
 .track {
-  height: var(--bk-space-2);
+  height: var(--bk-space-3);
   overflow: hidden;
   border-radius: var(--bk-radius-full);
   background: var(--bk-color-surface-subtle);

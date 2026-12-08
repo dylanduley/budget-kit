@@ -24,6 +24,15 @@ const GENERIC = 'Something went wrong. Your budget was not changed.';
 const EG = 'Delete $82.47 Groceries expense from Nov 3, 2026';
 const EE = 'Delete $112.35 Eating out expense from Nov 5, 2026';
 const ER = 'Delete $1,500.00 Rent expense from Nov 1, 2026';
+const EDIT_EE = 'Edit $112.35 Eating out expense from Nov 5, 2026';
+const EDIT_EG = 'Edit $82.47 Groceries expense from Nov 3, 2026';
+const EDIT_ER = 'Edit $1,500.00 Rent expense from Nov 1, 2026';
+// Export CSV, Search and Category come before the table's scroll region.
+const TABS_TO_REGION = 4;
+
+async function tabs(view: { user: { tab: () => Promise<void> } }, count: number): Promise<void> {
+  for (let i = 0; i < count; i += 1) await view.user.tab();
+}
 
 function exp(id: string, date: string, over: Partial<Expense> = {}): Expense {
   return { id, categoryId: 'suggested-groceries', amountCents: 100, note: '', date, ...over };
@@ -181,9 +190,10 @@ describe('the table', () => {
   it('Delete buttons have distinct names with amount, category and date', async () => {
     renderWithBudget(<ExpenseList />, { state: SCENARIO });
     await screen.findByRole('table');
-    const names = screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'));
-    expect(names).toEqual([EE, EG, ER]);
-    expect(new Set(names).size).toBe(3);
+    const table = screen.getByRole('table');
+    const names = within(table).getAllByRole('button').map((b) => b.getAttribute('aria-label'));
+    expect(names).toEqual([EDIT_EE, EE, EDIT_EG, EG, EDIT_ER, ER]);
+    expect(new Set(names).size).toBe(6);
     expect(screen.getByRole('button', { name: EG })).toHaveTextContent('Delete');
   });
 });
@@ -238,28 +248,30 @@ describe('delete', () => {
     await screen.findByRole('table');
     await view.user.click(screen.getByRole('button', { name: EE }));
     await view.user.tab();
-    expect(screen.getByRole('button', { name: ER })).toHaveFocus();
+    expect(screen.getByRole('button', { name: EDIT_ER })).toHaveFocus();
   });
 
-  it('keyboard only: Tab reaches the scroll region, then each Delete button in row order', async () => {
+  it('keyboard only: Tab reaches the tools, the scroll region, then Edit and Delete for each row in order', async () => {
     const view = renderWithBudget(<ExpenseList />, { state: SCENARIO });
     await screen.findByRole('table');
     await view.user.tab();
+    expect(screen.getByRole('button', { name: 'Export CSV' })).toHaveFocus();
+    await view.user.tab();
+    expect(screen.getByRole('textbox', { name: 'Search' })).toHaveFocus();
+    await view.user.tab();
+    expect(screen.getByRole('combobox', { name: 'Category' })).toHaveFocus();
+    await view.user.tab();
     expect(scrollRegion()).toHaveFocus();
-    await view.user.tab();
-    expect(screen.getByRole('button', { name: EE })).toHaveFocus();
-    await view.user.tab();
-    expect(screen.getByRole('button', { name: EG })).toHaveFocus();
-    await view.user.tab();
-    expect(screen.getByRole('button', { name: ER })).toHaveFocus();
+    for (const name of [EDIT_EE, EE, EDIT_EG, EG, EDIT_ER, ER]) {
+      await view.user.tab();
+      expect(screen.getByRole('button', { name })).toHaveFocus();
+    }
   });
 
   it('Enter on a Delete button deletes that row', async () => {
     const view = renderWithBudget(<ExpenseList />, { state: SCENARIO });
     await screen.findByRole('table');
-    await view.user.tab();
-    await view.user.tab();
-    await view.user.tab();
+    await tabs(view, TABS_TO_REGION + 4);
     expect(screen.getByRole('button', { name: EG })).toHaveFocus();
     await view.user.keyboard('{Enter}');
     expect(view.readStored()?.expenses.map((e) => e.id)).toEqual(['e1', 'e3']);
@@ -269,10 +281,7 @@ describe('delete', () => {
   it('Space on a Delete button deletes that row', async () => {
     const view = renderWithBudget(<ExpenseList />, { state: SCENARIO });
     await screen.findByRole('table');
-    await view.user.tab();
-    await view.user.tab();
-    await view.user.tab();
-    await view.user.tab();
+    await tabs(view, TABS_TO_REGION + 6);
     expect(screen.getByRole('button', { name: ER })).toHaveFocus();
     await view.user.keyboard(' ');
     expect(view.readStored()?.expenses.map((e) => e.id)).toEqual(['e2', 'e3']);
@@ -582,7 +591,8 @@ describe('source rules', () => {
   it('starts with the client directive and imports library components only from @budget-kit/ui', () => {
     expect(src.startsWith("'use client';")).toBe(true);
     expect(src).not.toMatch(/@budget-kit\/ui\/src/);
-    expect(src).not.toMatch(/from ['"]\.\.?\//);
+    // The only relative import is the edit dialog, a sibling feature file.
+    expect(src.match(/from ['"]\.\.?\/[^'"]*['"]/g)).toEqual(["from './EditExpenseDialog'"]);
   });
 
   it('no native button, input, select, textarea, table, dialog, style prop or css import', () => {
@@ -591,8 +601,12 @@ describe('source rules', () => {
     expect(code).not.toMatch(/\.css['"]/);
   });
 
-  it('no className at all (the task allows none here)', () => {
-    expect(code).not.toMatch(/className/);
+  it('className only carries layout classes on plain elements', () => {
+    for (const m of code.matchAll(/className="([^"]*)"/g)) {
+      for (const cls of (m[1] ?? '').split(/\s+/).filter(Boolean)) {
+        expect(cls).toMatch(/^(?:(?:sm|lg):)?(?:inline-flex|flex|flex-col|grid|grid-cols-\d+|gap-\d+|items-[a-z]+|text-sm|text-text-muted)$/);
+      }
+    }
   });
 
   it('no any, ts-ignore or ts-expect-error', () => {

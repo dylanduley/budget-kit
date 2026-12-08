@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
-import { Button, Card, StatusMessage } from '@budget-kit/ui';
+import { Button, Card, EmptyState, Icon, StatusMessage } from '@budget-kit/ui';
 
-import { categoryLabel } from '@/lib/budget';
+import { categoryLabel, formatMonth, getCategorySummaries } from '@/lib/budget';
 import { formatMoney } from '@/lib/format';
+import { lastMonthSpending } from '@/lib/insights';
 import { useBudget } from '@/state/BudgetProvider';
 
 import { AddCategoryDialog } from './AddCategoryDialog';
@@ -16,7 +17,10 @@ import { Suggestions } from './Suggestions';
 
 type PendingFocus = { kind: 'remove'; id: string | null } | { kind: 'planned'; id: string };
 
-type PendingAnnouncement = { kind: 'added'; id: string } | { kind: 'removed'; name: string };
+type PendingAnnouncement =
+  | { kind: 'added'; id: string }
+  | { kind: 'removed'; name: string }
+  | { kind: 'filled'; month: string; count: number };
 
 export function CategoriesCard(): ReactElement | null {
   const budget = useBudget();
@@ -27,6 +31,8 @@ export function CategoriesCard(): ReactElement | null {
   const pendingFocus = useRef<PendingFocus | null>(null);
   const pendingAnnouncement = useRef<PendingAnnouncement | null>(null);
   const [announcement, setAnnouncement] = useState({ message: '', key: 0 });
+  const [fillKey, setFillKey] = useState(0);
+  const [fillError, setFillError] = useState<string | null>(null);
   const categories = budget.status === 'ready' ? budget.state.categories : null;
   const readyState = budget.status === 'ready' ? budget.state : null;
 
@@ -49,6 +55,8 @@ export function CategoriesCard(): ReactElement | null {
     let message: string;
     if (pending.kind === 'removed') {
       message = `Category removed: ${pending.name}.`;
+    } else if (pending.kind === 'filled') {
+      message = `Planned amounts set to what you spent in ${formatMonth(pending.month)} for ${pending.count} ${pending.count === 1 ? 'category' : 'categories'}.`;
     } else {
       const added = readyState.categories.find((category) => category.id === pending.id);
       if (added === undefined) return;
@@ -60,7 +68,37 @@ export function CategoriesCard(): ReactElement | null {
   }, [readyState]);
 
   if (budget.status !== 'ready') return null;
-  const { state, actions } = budget;
+  const { state, actions, book } = budget;
+  const spentById = new Map(getCategorySummaries(state).map((summary) => [summary.category.id, summary.spentCents]));
+  const last = lastMonthSpending(book, state.month);
+  const fillable =
+    last === null ? [] : state.categories.filter((category) => last.byCategory.has(category.id));
+
+  function handleFill(): void {
+    if (last === null) return;
+    let count = 0;
+    try {
+      for (const category of fillable) {
+        const spent = last.byCategory.get(category.id) ?? 0;
+        if (spent !== category.plannedCents) {
+          actions.updateCategory(category.id, { plannedCents: spent });
+          count += 1;
+        }
+      }
+    } catch (error) {
+      setFillError(actionMessage(error));
+      setFillKey((key) => key + 1);
+      return;
+    }
+    setFillError(null);
+    setFillKey((key) => key + 1);
+    if (count === 0) {
+      const message = `Planned amounts already match what you spent in ${formatMonth(last.month)}.`;
+      setAnnouncement((current) => ({ message, key: current.key + 1 }));
+    } else {
+      pendingAnnouncement.current = { kind: 'filled', month: last.month, count };
+    }
+  }
 
   function registerRemove(id: string, element: HTMLButtonElement | null): void {
     if (element === null) removeButtons.current.delete(id);
@@ -89,25 +127,44 @@ export function CategoriesCard(): ReactElement | null {
   return (
     <Card
       title="Categories"
-      description="What you plan to spend in each category."
+      description="What you plan to spend in each category, what you've spent and what's still available."
       action={
-        <Button ref={addButton} variant="secondary" onClick={() => setDialogOpen(true)}>
-          Add category
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {last !== null && fillable.length > 0 ? (
+            <Button variant="secondary" onClick={handleFill}>
+              <Icon name="sparkle" size={18} />
+              Use {formatMonth(last.month)} spending
+            </Button>
+          ) : null}
+          <Button ref={addButton} onClick={() => setDialogOpen(true)}>
+            <Icon name="plus" size={18} />
+            Add category
+          </Button>
+        </div>
       }
     >
       <div className="flex flex-col gap-6">
+        {fillError === null ? null : (
+          <p role="alert" data-part="action-error">
+            {fillError}
+          </p>
+        )}
         {state.categories.length === 0 ? (
-          <p>No categories yet. Add your own, or start from a suggestion below.</p>
+          <EmptyState
+            icon="plan"
+            title="Start your plan"
+            description="No categories yet. Add your own, or start from a suggestion below."
+          />
         ) : (
           // Safari/VoiceOver drops list semantics when list-style is none
           // eslint-disable-next-line jsx-a11y/no-redundant-roles
           <ul role="list" className="m-0 flex list-none flex-col gap-4 p-0">
             {state.categories.map((category, index) => (
               <CategoryRow
-                key={category.id}
+                key={`${category.id}:${fillKey}`}
                 category={category}
                 position={index + 1}
+                spentCents={spentById.get(category.id) ?? 0}
                 state={state}
                 actions={actions}
                 registerRemove={registerRemove}

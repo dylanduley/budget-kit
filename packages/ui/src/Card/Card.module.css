@@ -1,5 +1,8 @@
+/* A column, so a card stretched by its grid row grows its body and its content can fill or centre in it. */
 .card {
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   padding: var(--bk-space-6);
   background: var(--bk-color-surface);
@@ -7,6 +10,12 @@
   border: 1px solid var(--bk-color-border);
   border-radius: var(--bk-radius-lg);
   box-shadow: var(--bk-shadow-sm);
+}
+
+@media (max-width: 30rem) {
+  .card {
+    padding: var(--bk-space-4);
+  }
 }
 
 .header {
@@ -27,6 +36,7 @@
   margin: 0;
   font-size: var(--bk-font-size-lg);
   font-weight: var(--bk-font-weight-semibold);
+  letter-spacing: var(--bk-letter-spacing-tight);
   color: var(--bk-color-text);
   overflow-wrap: anywhere;
 }
@@ -48,6 +58,9 @@
 }
 
 .body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   min-width: 0;
   overflow-wrap: anywhere;
 }

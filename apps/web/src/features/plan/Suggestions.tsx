@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 
-import { Button } from '@budget-kit/ui';
+import { Button, Icon } from '@budget-kit/ui';
 
 import { type BudgetState, SUGGESTED_CATEGORY_NAMES } from '@/lib/budget';
 import type { BudgetActions } from '@/state/BudgetProvider';
@@ -42,7 +42,8 @@ export function Suggestions({ state, actions, onAdded }: SuggestionsProps): Reac
       <ul role="list" className="m-0 flex list-none flex-wrap gap-2 p-0">
         {unused.map((name) => (
           <li key={name}>
-            <Button variant="secondary" onClick={() => handleAdd(name)}>
+            <Button variant="secondary" size="sm" onClick={() => handleAdd(name)}>
+              <Icon name="plus" size={16} />
               Add {name}
             </Button>
           </li>

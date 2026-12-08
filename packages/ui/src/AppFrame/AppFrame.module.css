@@ -1,0 +1,126 @@
+.frame {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bk-color-bg);
+  color: var(--bk-color-text);
+  font-family: var(--bk-font-sans);
+}
+
+/* Remap the semantic colours so every component in the sidebar renders in its inverse form. */
+.sidebar {
+  --bk-color-bg: var(--bk-inverse-bg);
+  --bk-color-surface: var(--bk-inverse-surface);
+  --bk-color-surface-subtle: var(--bk-inverse-surface-subtle);
+  --bk-color-text: var(--bk-inverse-text);
+  --bk-color-text-muted: var(--bk-inverse-text-muted);
+  --bk-color-border: var(--bk-inverse-border);
+  --bk-color-border-strong: var(--bk-inverse-border-strong);
+  --bk-color-primary: var(--bk-inverse-primary);
+  --bk-color-primary-hover: var(--bk-inverse-primary-hover);
+  --bk-color-primary-active: var(--bk-inverse-primary-active);
+  --bk-color-on-primary: var(--bk-inverse-on-primary);
+  --bk-color-primary-subtle: var(--bk-inverse-surface-subtle);
+  --bk-color-primary-text: var(--bk-inverse-primary-text);
+  --bk-color-focus: var(--bk-inverse-primary);
+  /* Custom properties resolve where they are declared, so the ring must be rebuilt here. */
+  --bk-focus-ring: 0 0 0 2px var(--bk-inverse-bg), 0 0 0 4px var(--bk-inverse-primary);
+  --bk-shadow-indicator: inset 3px 0 0 var(--bk-inverse-primary);
+
+  box-sizing: border-box;
+  background: var(--bk-color-bg);
+  color: var(--bk-color-text);
+}
+
+.sidebarInner {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-space-4);
+  min-width: 0;
+  padding: var(--bk-space-4);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bk-space-3);
+  min-width: 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bk-space-2);
+  min-width: 0;
+  margin: 0;
+  font-size: var(--bk-font-size-lg);
+  font-weight: var(--bk-font-weight-bold);
+  letter-spacing: var(--bk-letter-spacing-tight);
+  overflow-wrap: anywhere;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--bk-space-8);
+  height: var(--bk-space-8);
+  border-radius: var(--bk-radius-md);
+  color: var(--bk-color-on-primary);
+  background: var(--bk-color-primary);
+}
+
+.action {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.main {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--bk-space-6) var(--bk-space-4) var(--bk-space-12);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-space-6);
+  min-width: 0;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+@media (min-width: 48rem) {
+  .frame {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+  }
+
+  .top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--bk-space-6);
+  }
+
+  .sidebarInner {
+    box-sizing: border-box;
+    gap: var(--bk-space-6);
+    min-height: 100%;
+    padding: var(--bk-space-6) var(--bk-space-4);
+  }
+
+  .main {
+    padding: var(--bk-space-8) var(--bk-space-8) var(--bk-space-16);
+  }
+}

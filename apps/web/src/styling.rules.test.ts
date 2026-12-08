@@ -36,9 +36,13 @@ describe('the scan sees the app', () => {
   const EXPECTED_FEATURE_FILES = [
     'features/dashboard/Dashboard.tsx',
     'features/expenses/AddExpense.tsx',
+    'features/expenses/EditExpenseDialog.tsx',
+    'features/expenses/ExpenseDialogForm.tsx',
     'features/expenses/ExpenseList.tsx',
     'features/expenses/expenseForm.ts',
+    'features/history/BackupCard.tsx',
     'features/history/DeleteAllData.tsx',
+    'features/history/HistoryInsights.tsx',
     'features/history/HistoryPage.tsx',
     'features/history/MonthsTable.tsx',
     'features/month/MonthSwitcher.tsx',
@@ -48,6 +52,7 @@ describe('the scan sees the app', () => {
     'features/plan/CategoryRow.tsx',
     'features/plan/IncomeCard.tsx',
     'features/plan/PlanPage.tsx',
+    'features/plan/ReadyToAssign.tsx',
     'features/plan/Suggestions.tsx',
     'features/plan/actionMessage.ts',
     'features/shell/AppShell.tsx',
@@ -59,7 +64,7 @@ describe('the scan sees the app', () => {
     expect(featureFiles.map(rel).sort()).toEqual([...EXPECTED_FEATURE_FILES].sort());
   });
 
-  it('finds the six features/plan component files, the four pages, the shell, the state and the layout', () => {
+  it('finds the seven features/plan component files, the four pages, the shell, the state and the layout', () => {
     const names = codeFiles.map(rel);
     for (const expected of [
       ...EXPECTED_FEATURE_FILES,
@@ -74,7 +79,7 @@ describe('the scan sees the app', () => {
     ]) {
       expect(names).toContain(expected);
     }
-    expect(names.filter((n) => n.startsWith('features/plan/') && n.endsWith('.tsx'))).toHaveLength(6);
+    expect(names.filter((n) => n.startsWith('features/plan/') && n.endsWith('.tsx'))).toHaveLength(7);
     expect(names.some((n) => n.endsWith('.test.tsx'))).toBe(false);
   });
 });
@@ -93,7 +98,7 @@ describe('every MoneyField has a label ending in (USD)', () => {
         expect(tag, `${rel(file)}:${lineOf(code, start)}`).toMatch(/\blabel=(?:"[^"]* \(USD\)"|\{`[^`]* \(USD\)`\})/);
       }
     }
-    // IncomeCard, CategoryRow, AddCategoryDialog, AddExpense (counted with grep over non-test .tsx files).
+    // IncomeCard, CategoryRow, AddCategoryDialog, ExpenseDialogForm (counted with grep over non-test .tsx files).
     expect(found).toBe(4);
   });
 
@@ -133,8 +138,9 @@ describe('alerts and live regions', () => {
         expect(tag, where).toMatch(/data-part="action-error"/);
       }
     }
-    // Suggestions, CategoryRow, AddCategoryDialog, ExpenseList, AddExpense, DeleteAllData (grep over non-test .tsx files).
-    expect(found).toBe(6);
+    // Suggestions, CategoryRow, CategoriesCard (quick fill), AddCategoryDialog, ExpenseList, ExpenseDialogForm,
+    // DeleteAllData (grep over non-test .tsx files).
+    expect(found).toBe(7);
   });
 
   it('app code writes no role="status", aria-atomic or aria-relevant, and exactly one raw aria-live (the month label)', () => {
@@ -187,7 +193,7 @@ describe('alerts and live regions', () => {
         for (const el of rest) {
           expect(el.tagName, path).toBe('P');
           expect(el.getAttribute('aria-live'), path).toBe('polite');
-          expect(screen.getAllByRole('banner').some((b) => b.contains(el)), path).toBe(true);
+          expect(screen.getByRole('main').contains(el), path).toBe(true);
           expect(el.textContent, path).toBe('November 2026');
         }
         view.unmount();
@@ -232,15 +238,16 @@ describe('every action call is in a try whose catch shows a message', () => {
         expect(enclosing?.catchBody ?? '', `${where}: catch shows no message`).toMatch(/\bset[A-Z]\w*\(|\breturn\b/);
       }
     }
-    // setIncome, updateCategory x2, addCategory x2 (Suggestions, AddCategoryDialog), removeCategory, addExpense,
-    // deleteExpense, deleteAllData: 9 call sites found by grep 'actions\.[A-Za-z]*(' over features/**/*.tsx.
-    expect(calls).toBe(9);
+    // setIncome, updateCategory x3 (CategoryRow x2, CategoriesCard quick fill), addCategory x2 (Suggestions,
+    // AddCategoryDialog), removeCategory, addExpense, updateExpense, deleteExpense, deleteAllData: 11 call sites
+    // found by grep 'actions\.[A-Za-z]*(' over features/**/*.tsx.
+    expect(calls).toBe(11);
   });
 
   it('actions are never destructured or aliased (which would hide a call from the check)', () => {
     for (const file of featureFiles) {
       const code = stripComments(read(file));
-      expect(code, rel(file)).not.toMatch(/\{[^{}]*\b(setIncome|addCategory|updateCategory|removeCategory|addExpense|deleteExpense|deleteAllData)\b[^{}]*\}\s*=\s*(?:\w+\.)?actions\b/);
+      expect(code, rel(file)).not.toMatch(/\{[^{}]*\b(setIncome|addCategory|updateCategory|removeCategory|addExpense|updateExpense|deleteExpense|deleteAllData)\b[^{}]*\}\s*=\s*(?:\w+\.)?actions\b/);
       expect(code, rel(file)).not.toMatch(/=\s*(?:\w+\.)?actions\.\w+\s*[;,)]/);
     }
   });
@@ -301,9 +308,9 @@ describe('css files', () => {
 
 describe('className values', () => {
   const LAYOUT =
-    /^(?:sm:)?(?:flex(?:-[a-z0-9]+)?|inline-flex|grid(?:-[a-z0-9]+)*|gap(?:-[xy])?-[\w.]+|p[xytblr]?-[\w.]+|m[xytblr]?-[\w.]+|max-w-\w+|w-full|items-[\w-]+|justify-[\w-]+|list-none)$/;
-  const TYPOGRAPHY = /^(?:text-2xl|font-semibold|text-text|text-text-muted)$/;
-  const LIBRARY = /^(?:w-full|self-[\w-]+|justify-self-[\w-]+|col-span-[\w-]+)$/;
+    /^(?:(?:sm|md|lg):)?(?:flex(?:-[a-z0-9]+)?|inline-flex|grid(?:-[a-z0-9]+)*|gap(?:-[xy])?-[\w.]+|p[xytblr]?-[\w.]+|m[xytblr]?-[\w.]+|col-span-[\w-]+|max-w-\w+|w-full|items-[\w-]+|justify-[\w-]+|list-none)$/;
+  const TYPOGRAPHY = /^(?:text-2xl|text-sm|font-semibold|text-text|text-text-muted)$/;
+  const LIBRARY = /^(?:w-full|self-[\w-]+|justify-self-[\w-]+|(?:(?:sm|md|lg):)?col-span-[\w-]+)$/;
   const TEXT_TAGS = new Set(['h1', 'h3', 'p']);
 
   function allowed(tag: string, cls: string): boolean {
@@ -337,8 +344,8 @@ describe('className values', () => {
       }
       expect(code, rel(file)).not.toMatch(/\bclass=|\bclassName\s*=\s*\{\s*`|\bclsx\(|\bcx\(/);
     }
-    // 31 `className=` attributes counted by grep over the non-test .tsx files.
-    expect(seen).toBe(31);
+    // 50 `className=` attributes counted by grep over the non-test .tsx files.
+    expect(seen).toBe(50);
   });
 
   it('the className classifier rejects what the conventions forbid', () => {
