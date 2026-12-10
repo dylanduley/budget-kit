@@ -10,10 +10,12 @@ import { formatMoney } from '@/lib/format';
 export interface ReadyToAssignProps {
   totals: BudgetTotals;
   action?: ReactNode;
+  /** On the Plan page the income field is right below, so the prompt says so. */
+  onPlanPage?: boolean;
 }
 
 /** Income not yet given to a category, YNAB-style. */
-export function ReadyToAssign({ totals, action }: ReadyToAssignProps): ReactElement {
+export function ReadyToAssign({ totals, action, onPlanPage = false }: ReadyToAssignProps): ReactElement {
   const { unplannedCents } = totals;
   let tone: SummaryBannerTone;
   let value: string;
@@ -21,7 +23,9 @@ export function ReadyToAssign({ totals, action }: ReadyToAssignProps): ReactElem
   if (!totals.hasIncome) {
     tone = 'neutral';
     value = 'Not set';
-    description = 'Enter your monthly income on the Plan page, then give every dollar a job.';
+    description = onPlanPage
+      ? 'Enter your monthly income below, then give every dollar a job.'
+      : 'Enter your monthly income on the Plan page, then give every dollar a job.';
   } else if (unplannedCents > 0) {
     tone = 'positive';
     value = formatMoney(unplannedCents);

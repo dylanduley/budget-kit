@@ -22,6 +22,7 @@ import {
   setIncome,
   sumCents,
   updateCategory,
+  setPlannedAmounts,
   updateExpense,
 } from './budget';
 import type { BudgetState, BudgetTotals, Category, CategorySummary, Expense } from './budget';
@@ -1679,5 +1680,22 @@ describe('updateExpense', () => {
     expect(() => updateExpense(state, 'e1', { categoryId: RENT, amountCents: 0, note: '', date: '2026-11-01' })).toThrow(RangeError);
     expect(() => updateExpense(state, 'e1', { categoryId: RENT, amountCents: 1, note: '', date: '2026-10-31' })).toThrow(RangeError);
     expect(() => updateExpense(state, 'e1', { categoryId: 'nope', amountCents: 1, note: '', date: '2026-11-01' })).toThrow();
+  });
+});
+
+describe('setPlannedAmounts', () => {
+  it('sets several plans at once and ignores unknown ids', () => {
+    const after = setPlannedAmounts(makeS(), { [RENT]: 1, [GROCERIES]: 2, nope: 3 });
+    expect(after.categories.map((c) => c.plannedCents)).toEqual([1, 2, 12000, 15000, 10000]);
+  });
+
+  it('returns the same state when nothing changes', () => {
+    const state = makeS();
+    expect(setPlannedAmounts(state, { [RENT]: 150000 })).toBe(state);
+    expect(setPlannedAmounts(state, {})).toBe(state);
+  });
+
+  it('rejects an invalid amount before changing anything', () => {
+    expect(() => setPlannedAmounts(makeS(), { [RENT]: 1, [GROCERIES]: -1 })).toThrow(RangeError);
   });
 });

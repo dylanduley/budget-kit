@@ -921,8 +921,8 @@ describe('source rules for features/plan', () => {
   const source = (f: string): string => readFileSync(join(dir, f), 'utf8');
 
   const ALLOWED_PLAIN =
-    /^(?:(?:sm|md|lg):)?(?:flex(?:-[a-z]+)?|grid(?:-cols-\d+)?|gap-\d+|gap-[xy]-\d+|p[xytrbl]?-\d+|m[xytrbl]?-\d+|col-span-\d+|max-w-[\w[\].-]+|w-full|items-[a-z]+|justify-[a-z]+|list-none|text-2xl|text-sm|font-semibold|text-text|text-text-muted)$/;
-  const ALLOWED_LIB = /^(?:w-full|self-[a-z]+|justify-self-[a-z]+|(?:(?:sm|md|lg):)?col-span-\d+)$/;
+    /^(?:(?:sm|md|lg|xl):)?(?:flex(?:-[a-z]+)?|grid(?:-cols-\d+)?|gap-\d+|gap-[xy]-\d+|p[xytrbl]?-\d+|m[xytrbl]?-\d+|col-span-\d+|max-w-[\w[\].-]+|w-full|items-[a-z]+|justify-[a-z]+|list-none|text-2xl|text-sm|font-semibold|text-text|text-text-muted)$/;
+  const ALLOWED_LIB = /^(?:w-full|self-[a-z]+|justify-self-[a-z]+|(?:(?:sm|md|lg|xl):)?col-span-\d+)$/;
 
   it('the five component files and the page exist, and features/setup is gone', () => {
     for (const f of ['PlanPage', 'IncomeCard', 'CategoriesCard', 'CategoryRow', 'AddCategoryDialog', 'Suggestions']) {

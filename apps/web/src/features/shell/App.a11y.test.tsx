@@ -363,7 +363,7 @@ describe('axe finds no violations in every state on every path', () => {
     expect(screen.getByText(/The Spent total includes \$25\.00 from removed categories/)).toBeInTheDocument();
     removed.unmount();
     const none = renderApp({ state: NO_CATEGORIES, path: '/' });
-    expect(screen.getByText('No categories yet. Add them on the Plan page.')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Getting started' })).toBeInTheDocument();
     none.unmount();
     const empty = renderApp({ state: NO_EXPENSES, path: '/spending' });
     expect(screen.getByText('No expenses in November 2026.')).toBeInTheDocument();

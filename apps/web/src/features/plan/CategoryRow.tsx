@@ -91,8 +91,8 @@ export function CategoryRow({
   const tone = availableTone(category.plannedCents, spentCents);
 
   return (
-    <li className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
-      <div className="flex items-end gap-3 sm:col-span-4">
+    <li className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-end xl:grid-cols-12">
+      <div className="flex items-end gap-3 xl:col-span-4">
         <div className="flex p-3">
           <SwatchDot colorIndex={position - 1} />
         </div>
@@ -107,21 +107,21 @@ export function CategoryRow({
       </div>
       <MoneyField
         ref={plannedRef}
-        className="sm:col-span-3"
+        className="xl:col-span-3"
         label={`Category ${position} planned (USD)`}
         value={plannedDraft}
         error={plannedError ?? undefined}
         validateOn="change"
         onChange={handlePlannedChange}
       />
-      <div className="flex items-center justify-between gap-3 sm:col-span-3 sm:flex-col sm:items-end sm:gap-1">
+      <div className="flex items-center justify-between gap-3 xl:col-span-3 xl:flex-col xl:items-end xl:gap-1">
         <p className="text-sm text-text-muted">Spent {formatMoney(spentCents)}</p>
         <p className="text-sm text-text-muted">
           {availableCents < 0 ? 'Overspent ' : 'Available '}
           <MoneyPill tone={tone}>{formatMoney(availableCents)}</MoneyPill>
         </p>
       </div>
-      <div className="flex flex-col items-start gap-2 sm:col-span-2 sm:items-end">
+      <div className="flex flex-col items-start gap-2 sm:items-end xl:col-span-2">
         <Button
           ref={(element) => registerRemove(id, element)}
           variant="ghost"

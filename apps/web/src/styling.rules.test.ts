@@ -35,6 +35,7 @@ describe('the scan sees the app', () => {
   // Every shell, page and screen file. A new file under features/ must be added here on purpose, so it is scanned knowingly.
   const EXPECTED_FEATURE_FILES = [
     'features/dashboard/Dashboard.tsx',
+    'features/dashboard/GettingStarted.tsx',
     'features/expenses/AddExpense.tsx',
     'features/expenses/EditExpenseDialog.tsx',
     'features/expenses/ExpenseDialogForm.tsx',
@@ -238,7 +239,7 @@ describe('every action call is in a try whose catch shows a message', () => {
         expect(enclosing?.catchBody ?? '', `${where}: catch shows no message`).toMatch(/\bset[A-Z]\w*\(|\breturn\b/);
       }
     }
-    // setIncome, updateCategory x3 (CategoryRow x2, CategoriesCard quick fill), addCategory x2 (Suggestions,
+    // setIncome, updateCategory x2 (CategoryRow), setPlannedAmounts (CategoriesCard quick fill), addCategory x2 (Suggestions,
     // AddCategoryDialog), removeCategory, addExpense, updateExpense, deleteExpense, deleteAllData: 11 call sites
     // found by grep 'actions\.[A-Za-z]*(' over features/**/*.tsx.
     expect(calls).toBe(11);
@@ -247,7 +248,7 @@ describe('every action call is in a try whose catch shows a message', () => {
   it('actions are never destructured or aliased (which would hide a call from the check)', () => {
     for (const file of featureFiles) {
       const code = stripComments(read(file));
-      expect(code, rel(file)).not.toMatch(/\{[^{}]*\b(setIncome|addCategory|updateCategory|removeCategory|addExpense|updateExpense|deleteExpense|deleteAllData)\b[^{}]*\}\s*=\s*(?:\w+\.)?actions\b/);
+      expect(code, rel(file)).not.toMatch(/\{[^{}]*\b(setIncome|addCategory|updateCategory|removeCategory|setPlannedAmounts|addExpense|updateExpense|deleteExpense|deleteAllData)\b[^{}]*\}\s*=\s*(?:\w+\.)?actions\b/);
       expect(code, rel(file)).not.toMatch(/=\s*(?:\w+\.)?actions\.\w+\s*[;,)]/);
     }
   });
@@ -308,9 +309,9 @@ describe('css files', () => {
 
 describe('className values', () => {
   const LAYOUT =
-    /^(?:(?:sm|md|lg):)?(?:flex(?:-[a-z0-9]+)?|inline-flex|grid(?:-[a-z0-9]+)*|gap(?:-[xy])?-[\w.]+|p[xytblr]?-[\w.]+|m[xytblr]?-[\w.]+|col-span-[\w-]+|max-w-\w+|w-full|items-[\w-]+|justify-[\w-]+|list-none)$/;
+    /^(?:(?:sm|md|lg|xl):)?(?:flex(?:-[a-z0-9]+)?|inline-flex|grid(?:-[a-z0-9]+)*|gap(?:-[xy])?-[\w.]+|p[xytblr]?-[\w.]+|m[xytblr]?-[\w.]+|col-span-[\w-]+|max-w-\w+|w-full|items-[\w-]+|justify-[\w-]+|list-none)$/;
   const TYPOGRAPHY = /^(?:text-2xl|text-sm|font-semibold|text-text|text-text-muted)$/;
-  const LIBRARY = /^(?:w-full|self-[\w-]+|justify-self-[\w-]+|(?:(?:sm|md|lg):)?col-span-[\w-]+)$/;
+  const LIBRARY = /^(?:w-full|self-[\w-]+|justify-self-[\w-]+|(?:(?:sm|md|lg|xl):)?col-span-[\w-]+)$/;
   const TEXT_TAGS = new Set(['h1', 'h3', 'p']);
 
   function allowed(tag: string, cls: string): boolean {
@@ -344,8 +345,8 @@ describe('className values', () => {
       }
       expect(code, rel(file)).not.toMatch(/\bclass=|\bclassName\s*=\s*\{\s*`|\bclsx\(|\bcx\(/);
     }
-    // 50 `className=` attributes counted by grep over the non-test .tsx files.
-    expect(seen).toBe(50);
+    // 56 `className=` attributes counted by grep over the non-test .tsx files.
+    expect(seen).toBe(56);
   });
 
   it('the className classifier rejects what the conventions forbid', () => {

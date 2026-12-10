@@ -7,3 +7,19 @@
   stroke-linejoin: round;
   vertical-align: middle;
 }
+
+.icon[data-tone='muted'] {
+  color: var(--bk-color-text-muted);
+}
+
+.icon[data-tone='primary'] {
+  color: var(--bk-color-primary-text);
+}
+
+.icon[data-tone='success'] {
+  color: var(--bk-color-success-text);
+}
+
+.icon[data-tone='danger'] {
+  color: var(--bk-color-danger-text);
+}

@@ -29,7 +29,7 @@ export function PlanPage(): ReactElement {
     <>
       <PageHeader title="Plan" subtitle="Give every dollar a job." actions={<MonthSwitcher />} />
       <MonthNotes />
-      <ReadyToAssign totals={getTotals(budget.state)} />
+      <ReadyToAssign totals={getTotals(budget.state)} onPlanPage />
       <IncomeCard key={`income:${key}`} />
       <CategoriesCard key={`categories:${key}`} />
     </>

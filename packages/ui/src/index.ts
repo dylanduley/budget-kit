@@ -11,7 +11,7 @@ export { Dialog, type DialogProps } from './Dialog/Dialog';
 export { Table, type TableColumn, type TableProps } from './Table/Table';
 export { NavBar, type NavBarItem, type NavBarLinkProps, type NavBarProps, type NavBarVariant } from './NavBar/NavBar';
 export { StatusMessage, type StatusMessageProps } from './StatusMessage/StatusMessage';
-export { Icon, ICON_NAMES, type IconName, type IconProps } from './Icon/Icon';
+export { Icon, ICON_NAMES, type IconName, type IconProps, type IconTone } from './Icon/Icon';
 export { AppFrame, type AppFrameProps } from './AppFrame/AppFrame';
 export { SummaryBanner, type SummaryBannerProps, type SummaryBannerTone } from './SummaryBanner/SummaryBanner';
 export { MoneyPill, type MoneyPillProps, type MoneyPillTone } from './MoneyPill/MoneyPill';
@@ -21,3 +21,4 @@ export { BarChart, type BarChartProps, type BarGroup, type BarSeries } from './B
 export { EmptyState, type EmptyStateProps } from './EmptyState/EmptyState';
 export { DownloadButton, type DownloadButtonProps } from './DownloadButton/DownloadButton';
 export { PageHeader, type PageHeaderProps } from './PageHeader/PageHeader';
+export { LinkButton, type LinkButtonLinkProps, type LinkButtonProps } from './LinkButton/LinkButton';

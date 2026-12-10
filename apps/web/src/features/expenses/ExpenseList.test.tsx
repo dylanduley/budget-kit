@@ -59,19 +59,18 @@ describe('the table', () => {
     expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual([
       'Date',
       'Category',
-      'Note',
       'Amount',
+      'Note',
       'Actions',
     ]);
     const rows = bodyRows();
     expect(rows).toHaveLength(3);
-    expect(rowText(rows[0]!).slice(0, 4)).toEqual(['Nov 5, 2026', 'Eating out', 'Birthday dinner', '$112.35']);
-    expect(rowText(rows[1]!).slice(0, 4)).toEqual(['Nov 3, 2026', 'Groceries', '', '$82.47']);
-    expect(rowText(rows[2]!).slice(0, 4)).toEqual(['Nov 1, 2026', 'Rent', 'November rent', '$1,500.00']);
+    expect(rowText(rows[0]!).slice(0, 4)).toEqual(['Nov 5, 2026', 'Eating out', '$112.35', 'Birthday dinner']);
+    expect(rowText(rows[1]!).slice(0, 4)).toEqual(['Nov 3, 2026', 'Groceries', '$82.47', '']);
+    expect(rowText(rows[2]!).slice(0, 4)).toEqual(['Nov 1, 2026', 'Rent', '$1,500.00', 'November rent']);
     for (const row of rows) expect(within(row).getAllByRole('rowheader')).toHaveLength(1);
     expect(within(rows[0]!).getByRole('rowheader')).toHaveTextContent('Nov 5, 2026');
     expect(screen.getByRole('heading', { name: 'Expenses in November 2026' })).toBeInTheDocument();
-    expect(screen.getByText('Newest first.')).toBeInTheDocument();
   });
 
   it('renders nothing while loading', () => {
@@ -92,7 +91,7 @@ describe('the table', () => {
     ]);
     renderWithBudget(<ExpenseList />, { state });
     await screen.findByRole('table');
-    expect(bodyRows().map((r) => rowText(r)[2])).toEqual(['c', 'a', 'b']);
+    expect(bodyRows().map((r) => rowText(r)[3])).toEqual(['c', 'a', 'b']);
     expect(screen.queryByText('d')).not.toBeInTheDocument();
   });
 
@@ -100,7 +99,7 @@ describe('the table', () => {
     const state = withExpenses([exp('a', '2026-11-30', { note: 'a' }), exp('z', '2026-12-01', { note: 'z' })]);
     renderWithBudget(<ExpenseList />, { state });
     await screen.findByRole('table');
-    expect(bodyRows().map((r) => rowText(r)[2])).toEqual(['a']);
+    expect(bodyRows().map((r) => rowText(r)[3])).toEqual(['a']);
   });
 
   it('matches expensesForMonth, formatDate, categoryLabel and formatMoney for every row', async () => {
@@ -118,7 +117,7 @@ describe('the table', () => {
       const cells = rowText(rows[i]!);
       expect(cells[0]).toBe(formatDate(e.date));
       expect(cells[1]).toBe(categoryLabel(state, e.categoryId));
-      expect(cells[3]).toBe(formatMoney(e.amountCents));
+      expect(cells[2]).toBe(formatMoney(e.amountCents));
     });
   });
 
@@ -130,8 +129,9 @@ describe('the table', () => {
     expect(screen.getByRole('columnheader', { name: 'Note' })).not.toHaveAttribute('data-numeric');
     for (const row of bodyRows()) {
       const cells = within(row).getAllByRole('cell');
-      expect(cells[2]).toHaveAttribute('data-numeric', 'true');
-      expect(cells[1]).not.toHaveAttribute('data-numeric');
+      // Cells after the date row header: category, amount, note, actions.
+      expect(cells[1]).toHaveAttribute('data-numeric', 'true');
+      expect(cells[2]).not.toHaveAttribute('data-numeric');
     }
   });
 
@@ -172,8 +172,8 @@ describe('the table', () => {
     });
     await screen.findByRole('table');
     const rows = bodyRows();
-    expect(rowText(rows[0]!)[2]).toBe(long);
-    expect(rowText(rows[1]!)[2]).toBe('');
+    expect(rowText(rows[0]!)[3]).toBe(long);
+    expect(rowText(rows[1]!)[3]).toBe('');
   });
 
   it('amounts near MAX_CENTS are formatted exactly', async () => {
@@ -181,9 +181,9 @@ describe('the table', () => {
       state: withExpenses([exp('a', '2026-11-05', { amountCents: MAX_CENTS }), exp('b', '2026-11-04', { amountCents: 1 })]),
     });
     await screen.findByRole('table');
-    expect(rowText(bodyRows()[0]!)[3]).toBe(formatMoney(MAX_CENTS));
-    expect(rowText(bodyRows()[0]!)[3]).toBe('$999,999,999,999.99');
-    expect(rowText(bodyRows()[1]!)[3]).toBe('$0.01');
+    expect(rowText(bodyRows()[0]!)[2]).toBe(formatMoney(MAX_CENTS));
+    expect(rowText(bodyRows()[0]!)[2]).toBe('$999,999,999,999.99');
+    expect(rowText(bodyRows()[1]!)[2]).toBe('$0.01');
     expect(document.body.textContent).not.toMatch(/NaN|e\+|Infinity/);
   });
 
@@ -335,8 +335,8 @@ describe('empty state', () => {
     expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual([
       'Date',
       'Category',
-      'Note',
       'Amount',
+      'Note',
       'Actions',
     ]);
     expect(within(table).getAllByRole('cell')).toHaveLength(1);

@@ -443,12 +443,28 @@ describe('first expense, no plan', () => {
 describe('no categories', () => {
   const state: BudgetState = { ...SCENARIO, categories: [], expenses: [] };
 
-  it('shows the empty-state line and no list or progressbar', async () => {
+  it('hides the chart, the category list and recent expenses, and shows the Getting started checklist instead', async () => {
     await show(state);
+    for (const name of ['Where your money went', 'Spending by category', 'Recent expenses']) {
+      expect(screen.queryByRole('region', { name })).not.toBeInTheDocument();
+    }
+    expect(screen.queryAllByRole('progressbar')).toHaveLength(0);
+    const checklist = screen.getByRole('region', { name: 'Getting started' });
+    const steps = within(checklist).getAllByRole('listitem');
+    expect(steps.map((li) => li.textContent)).toEqual([
+      'Add your monthly incomeDone',
+      'Add the categories you spend onRent, groceries, transport: one click each from the suggestions.Add categories',
+      'Record your first expenseUse the Add expense button whenever you spend.',
+    ]);
+    expect(within(checklist).getByRole('link', { name: 'Add categories' })).toHaveAttribute('href', '/plan');
+    expect(within(checklist).getByText('1 of 3 done. Your budget is almost ready.')).toBeInTheDocument();
+  });
+
+  it('shows the category list again once spending exists, even with every category removed', async () => {
+    await show({ ...state, expenses: [{ id: 'x', categoryId: 'gone', amountCents: 500, note: '', date: '2026-11-02' }] });
     const region = screen.getByRole('region', { name: 'Spending by category' });
     expect(within(region).getByText('No categories yet. Add them on the Plan page.')).toBeInTheDocument();
     expect(within(region).queryAllByRole('listitem')).toHaveLength(0);
-    expect(screen.queryAllByRole('progressbar')).toHaveLength(0);
   });
 
   it('still shows the five Stats', async () => {
@@ -649,15 +665,15 @@ describe('structure and accessibility', () => {
     expect(html).toBe('');
   });
 
-  it('has only the Assign money and See all buttons as tab stops, in that order', async () => {
+  it('has only the Assign money and See all links as tab stops, in that order; they go to Plan and Spending', async () => {
     const { container, user } = await show(SCENARIO);
-    expect(
-      container.querySelectorAll('a[href], input, select, textarea, [tabindex], [contenteditable]'),
-    ).toHaveLength(0);
+    expect(container.querySelectorAll('button, input, select, textarea, [tabindex], [contenteditable]')).toHaveLength(0);
+    expect(screen.getByRole('link', { name: 'Assign money' })).toHaveAttribute('href', '/plan');
+    expect(screen.getByRole('link', { name: 'See all' })).toHaveAttribute('href', '/spending');
     await user.tab();
-    expect(screen.getByRole('button', { name: 'Assign money' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'Assign money' })).toHaveFocus();
     await user.tab();
-    expect(screen.getByRole('button', { name: 'See all' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'See all' })).toHaveFocus();
     await user.tab();
     expect(document.body).toHaveFocus();
   });

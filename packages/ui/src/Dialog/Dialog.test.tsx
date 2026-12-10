@@ -530,7 +530,7 @@ describe("Dialog: the close button closes it", () => {
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
   });
 
-  it("hides the × glyph from assistive tech", () => {
+  it("hides the close icon from assistive tech", () => {
     render(
       <Dialog open onClose={() => {}} title="T">
         Body
@@ -539,7 +539,8 @@ describe("Dialog: the close button closes it", () => {
     const glyph = screen
       .getByRole("button", { name: "Close" })
       .querySelector('[aria-hidden="true"]');
-    expect(glyph).toHaveTextContent("×");
+    expect(glyph?.tagName.toLowerCase()).toBe("svg");
+    expect(glyph).toHaveAttribute("data-icon", "close");
   });
 
   it("calls onClose exactly once when clicked", async () => {

@@ -20,7 +20,7 @@ describe('Spending page: layout', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 2, name: 'Expenses in November 2026' })).toBeInTheDocument();
     expect(card()).toBeInTheDocument();
-    expect(screen.getByText('Newest first.')).toBeInTheDocument();
+    expect(screen.getByText('Every expense this month, newest first.')).toBeInTheDocument();
   });
 
   it('the card region and the table are named differently (landmark names stay unique)', () => {

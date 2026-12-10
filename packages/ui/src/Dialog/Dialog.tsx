@@ -11,6 +11,7 @@ import {
 import { createPortal } from 'react-dom';
 
 import { Button } from '../Button/Button';
+import { Icon } from '../Icon/Icon';
 import styles from './Dialog.module.css';
 
 export interface DialogProps {
@@ -181,7 +182,7 @@ export function Dialog({
             {title}
           </h2>
           <Button variant="ghost" size="sm" aria-label={closeLabel} onClick={() => onClose()}>
-            <span aria-hidden="true">×</span>
+            <Icon name="close" size={18} />
           </Button>
         </div>
         <div

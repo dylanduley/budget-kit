@@ -154,9 +154,9 @@ function expectFirstScenarioFigures(): void {
 }
 
 const THREE_ROWS = [
-  ['Nov 5, 2026', 'Eating out', 'Birthday dinner', '$112.35'],
-  ['Nov 3, 2026', 'Groceries', '', '$82.47'],
-  ['Nov 1, 2026', 'Rent', 'November rent', '$1,500.00'],
+  ['Nov 5, 2026', 'Eating out', '$112.35', 'Birthday dinner'],
+  ['Nov 3, 2026', 'Groceries', '$82.47', ''],
+  ['Nov 1, 2026', 'Rent', '$1,500.00', 'November rent'],
 ];
 
 // New user -> overspend -> delete two -> remove Eating out. Leaves the user on Overview.
@@ -260,7 +260,7 @@ describe('removed category', () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole('progressbar', { name: 'Eating out' })).not.toBeInTheDocument();
     await go(view.user, 'Spending');
-    expect(expenseRows()[0]).toEqual(['Nov 5, 2026', 'Removed category', 'Birthday dinner', '$112.35']);
+    expect(expenseRows()[0]).toEqual(['Nov 5, 2026', 'Removed category', '$112.35', 'Birthday dinner']);
   });
 });
 
@@ -649,7 +649,7 @@ describe('saved-data messages', () => {
     expectStat('Planned', '$1,500.00');
     await addExpense(user, { amount: '82.47', category: 'Rent' });
     await go(user, 'Spending');
-    expect(expenseRows()).toEqual([['Nov 14, 2026', 'Rent', '', '$82.47']]);
+    expect(expenseRows()).toEqual([['Nov 14, 2026', 'Rent', '$82.47', '']]);
     await go(user, 'History');
     expect(historyRows()).toEqual([['November 2026 (this month)', '$3,200.00', '$82.47', '$3,117.53', 'View']]);
     await go(user, 'Overview');

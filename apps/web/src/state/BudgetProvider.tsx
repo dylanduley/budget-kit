@@ -46,6 +46,8 @@ export interface BudgetActions {
   addCategory(input: NewCategory): string;
   updateCategory(id: string, patch: CategoryPatch): void;
   removeCategory(id: string): void;
+  /** Sets several planned amounts as one change (one save). */
+  setPlannedAmounts(plans: Readonly<Record<string, number>>): void;
   addExpense(input: NewExpense): string;
   updateExpense(id: string, input: NewExpense): void;
   deleteExpense(id: string): void;
@@ -196,6 +198,7 @@ export function BudgetProvider({
       },
       updateCategory: (id, patch) => commit({ type: 'updateCategory', id, patch }),
       removeCategory: (id) => commit({ type: 'removeCategory', id }),
+      setPlannedAmounts: (plans) => commit({ type: 'setPlannedAmounts', plans }),
       addExpense: (input) => {
         const id = propsRef.current.createId();
         commit({ type: 'addExpense', input, id });

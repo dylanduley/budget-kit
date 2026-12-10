@@ -112,8 +112,9 @@ export function ExpenseList(): ReactElement | null {
         </span>
       ),
     },
-    { key: 'note', header: 'Note', cell: (e) => e.note },
+    // Amount before Note, so it stays in view when the table scrolls sideways on a phone.
     { key: 'amount', header: 'Amount', numeric: true, cell: (e) => formatMoney(e.amountCents) },
+    { key: 'note', header: 'Note', cell: (e) => e.note },
     {
       key: 'actions',
       header: 'Actions',
@@ -149,7 +150,6 @@ export function ExpenseList(): ReactElement | null {
   return (
     <Card
       title={`Expenses in ${formatMonth(state.month)}`}
-      description="Newest first."
       action={
         all.length > 0 ? (
           <DownloadButton

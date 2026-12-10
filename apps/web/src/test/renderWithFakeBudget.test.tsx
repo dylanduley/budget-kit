@@ -87,7 +87,7 @@ describe('renderWithFakeBudget', () => {
       expect(vi.isMockFunction(received[key]), key).toBe(true);
     }
     expect(Object.keys(actions).sort()).toEqual(
-      ['addCategory', 'addExpense', 'deleteAllData', 'deleteExpense', 'removeCategory', 'setIncome', 'updateCategory', 'updateExpense'],
+      ['addCategory', 'addExpense', 'deleteAllData', 'deleteExpense', 'removeCategory', 'setIncome', 'setPlannedAmounts', 'updateCategory', 'updateExpense'],
     );
   });
 

@@ -89,15 +89,19 @@
 }
 
 .nav[data-variant='sidebar'] .link[data-current='true'] {
-  border-bottom-color: var(--bk-color-surface-subtle);
   background: var(--bk-color-surface-subtle);
-  box-shadow: var(--bk-shadow-indicator);
 }
 
 @media (min-width: 48rem) {
   .nav[data-variant='sidebar'] .list {
     flex-direction: column;
     overflow-x: visible;
+  }
+
+  /* In the column, a bar on the left marks the current link instead of the underline used for tabs. */
+  .nav[data-variant='sidebar'] .link[data-current='true'] {
+    border-bottom-color: var(--bk-color-surface-subtle);
+    box-shadow: var(--bk-shadow-indicator);
   }
 
   .nav[data-variant='sidebar'] .link {

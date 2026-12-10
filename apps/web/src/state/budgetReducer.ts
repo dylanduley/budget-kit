@@ -7,6 +7,7 @@ import {
   addExpense,
   deleteExpense,
   removeCategory,
+  setPlannedAmounts,
   updateExpense,
   setIncome,
   updateCategory,
@@ -17,6 +18,7 @@ export type BudgetAction =
   | { type: 'addCategory'; input: NewCategory; id: string }
   | { type: 'updateCategory'; id: string; patch: CategoryPatch }
   | { type: 'removeCategory'; id: string }
+  | { type: 'setPlannedAmounts'; plans: Readonly<Record<string, number>> }
   | { type: 'addExpense'; input: NewExpense; id: string }
   | { type: 'updateExpense'; id: string; input: NewExpense }
   | { type: 'deleteExpense'; id: string };
@@ -29,6 +31,8 @@ export function budgetReducer(state: BudgetState, action: BudgetAction): BudgetS
       return addCategory(state, action.input, action.id);
     case 'updateCategory':
       return updateCategory(state, action.id, action.patch);
+    case 'setPlannedAmounts':
+      return setPlannedAmounts(state, action.plans);
     case 'removeCategory':
       return removeCategory(state, action.id);
     case 'addExpense':

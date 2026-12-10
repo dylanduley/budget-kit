@@ -52,7 +52,7 @@ const meta = {
       description: 'Buttons shown in the footer, usually a cancel button and a primary or danger button.',
     },
     closeLabel: {
-      description: 'Accessible name of the close (×) button. Defaults to `Close`.',
+      description: 'Accessible name of the close button (an × icon). Defaults to `Close`.',
     },
     initialFocusRef: {
       description: 'Ref to the element that receives focus when the dialog opens. Defaults to the dialog panel.',

@@ -15,24 +15,33 @@ const PATHS = {
   edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
-  sparkle: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z',
   wallet: 'M4 7a2 2 0 0 1 2-2h12v4M4 7v10a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2zM16 14h.01',
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
   'arrow-right': 'M5 12h14M13 6l6 6-6 6',
+  flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
+  copy: 'M9 9h10v10H9zM5 15V5h10',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  circle: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',
+  'check-circle': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l2.7 2.7L16 10',
+  close: 'M6 6l12 12M18 6L6 18',
 } as const;
 
 export type IconName = keyof typeof PATHS;
 
 export const ICON_NAMES = Object.keys(PATHS) as IconName[];
 
+export type IconTone = 'current' | 'muted' | 'primary' | 'success' | 'danger';
+
 export interface IconProps extends Omit<ComponentPropsWithRef<'svg'>, 'children'> {
   name: IconName;
   /** Rendered size in px. Default 20. */
   size?: number;
+  /** Colour; 'current' (default) follows the surrounding text. */
+  tone?: IconTone;
 }
 
 /** A decorative icon. It is always hidden from assistive technology: put the meaning in text next to it. */
-export function Icon({ name, size = 20, className, ...rest }: IconProps): ReactElement {
+export function Icon({ name, size = 20, tone = 'current', className, ...rest }: IconProps): ReactElement {
   return (
     <svg
       {...rest}
@@ -43,6 +52,7 @@ export function Icon({ name, size = 20, className, ...rest }: IconProps): ReactE
       viewBox="0 0 24 24"
       className={className ? `${styles.icon} ${className}` : styles.icon}
       data-icon={name}
+      data-tone={tone === 'current' ? undefined : tone}
     >
       <path d={PATHS[name]} />
     </svg>

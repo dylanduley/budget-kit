@@ -176,6 +176,19 @@ export function updateCategory(state: BudgetState, id: string, patch: CategoryPa
   };
 }
 
+/** Sets several planned amounts in one change; unknown ids are ignored. */
+export function setPlannedAmounts(state: BudgetState, plans: Readonly<Record<string, number>>): BudgetState {
+  for (const cents of Object.values(plans)) assertAmount(cents, 0);
+  let changed = false;
+  const categories = state.categories.map((category) => {
+    const cents = plans[category.id];
+    if (cents === undefined || cents === category.plannedCents) return category;
+    changed = true;
+    return { id: category.id, name: category.name, plannedCents: cents };
+  });
+  return changed ? { ...state, categories } : state;
+}
+
 export function removeCategory(state: BudgetState, id: string): BudgetState {
   if (!state.categories.some((category) => category.id === id)) return state;
   return { ...state, categories: state.categories.filter((category) => category.id !== id) };

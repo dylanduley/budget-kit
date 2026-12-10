@@ -99,7 +99,7 @@ describe('sidebar banner: DOM order and containment', () => {
     expect(previousButton()).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Assign money' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'Assign money' })).toHaveFocus();
   });
 
   it('with both buttons enabled: Previous month, Next month (the month label is not a stop)', async () => {

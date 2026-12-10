@@ -76,15 +76,18 @@ export function CategoriesCard(): ReactElement | null {
 
   function handleFill(): void {
     if (last === null) return;
+    const plans: Record<string, number> = {};
     let count = 0;
-    try {
-      for (const category of fillable) {
-        const spent = last.byCategory.get(category.id) ?? 0;
-        if (spent !== category.plannedCents) {
-          actions.updateCategory(category.id, { plannedCents: spent });
-          count += 1;
-        }
+    for (const category of fillable) {
+      const spent = last.byCategory.get(category.id) ?? 0;
+      if (spent !== category.plannedCents) {
+        plans[category.id] = spent;
+        count += 1;
       }
+    }
+    // One change, so a failure leaves every plan as it was.
+    try {
+      if (count > 0) actions.setPlannedAmounts(plans);
     } catch (error) {
       setFillError(actionMessage(error));
       setFillKey((key) => key + 1);
@@ -132,7 +135,7 @@ export function CategoriesCard(): ReactElement | null {
         <div className="flex flex-wrap gap-2">
           {last !== null && fillable.length > 0 ? (
             <Button variant="secondary" onClick={handleFill}>
-              <Icon name="sparkle" size={18} />
+              <Icon name="copy" size={18} />
               Use {formatMonth(last.month)} spending
             </Button>
           ) : null}
@@ -158,7 +161,7 @@ export function CategoriesCard(): ReactElement | null {
         ) : (
           // Safari/VoiceOver drops list semantics when list-style is none
           // eslint-disable-next-line jsx-a11y/no-redundant-roles
-          <ul role="list" className="m-0 flex list-none flex-col gap-4 p-0">
+          <ul role="list" className="m-0 flex list-none flex-col gap-8 p-0">
             {state.categories.map((category, index) => (
               <CategoryRow
                 key={`${category.id}:${fillKey}`}
