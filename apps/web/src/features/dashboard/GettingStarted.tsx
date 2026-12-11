@@ -56,22 +56,24 @@ export function GettingStarted(): ReactElement | null {
     <Card
       title="Getting started"
       description={book.months.length === 0 ? WELCOME : `${doneCount} of ${steps.length} done. Your budget is almost ready.`}
+      // One action for the next step, in the header like every other card's action.
+      action={
+        next?.href !== undefined ? (
+          <LinkButton href={next.href} linkComponent={Link}>
+            {next.linkLabel}
+            <Icon name="arrow-right" size={18} />
+          </LinkButton>
+        ) : undefined
+      }
     >
       <ol className="m-0 flex list-none flex-col gap-4 p-0">
         {steps.map((step) => (
-          <li key={step.title} className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <Icon name={step.done ? 'check-circle' : 'circle'} size={24} tone={step.done ? 'success' : 'muted'} />
-              <div className="flex flex-col">
-                <p className="font-semibold text-text">{step.title}</p>
-                <p className="text-sm text-text-muted">{step.done ? 'Done' : step.hint}</p>
-              </div>
+          <li key={step.title} className="flex items-start gap-3">
+            <Icon name={step.done ? 'check-circle' : 'circle'} size={24} tone={step.done ? 'success' : 'muted'} />
+            <div className="flex flex-col gap-1">
+              <p className="font-semibold text-text">{step.title}</p>
+              <p className="text-sm text-text-muted">{step.done ? 'Done' : step.hint}</p>
             </div>
-            {step === next && step.href !== undefined ? (
-              <LinkButton href={step.href} size="sm" linkComponent={Link}>
-                {step.linkLabel}
-              </LinkButton>
-            ) : null}
           </li>
         ))}
       </ol>

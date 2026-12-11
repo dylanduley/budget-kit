@@ -453,7 +453,7 @@ describe('no categories', () => {
     const steps = within(checklist).getAllByRole('listitem');
     expect(steps.map((li) => li.textContent)).toEqual([
       'Add your monthly incomeDone',
-      'Add the categories you spend onRent, groceries, transport: one click each from the suggestions.Add categories',
+      'Add the categories you spend onRent, groceries, transport: one click each from the suggestions.',
       'Record your first expenseUse the Add expense button whenever you spend.',
     ]);
     expect(within(checklist).getByRole('link', { name: 'Add categories' })).toHaveAttribute('href', '/plan');

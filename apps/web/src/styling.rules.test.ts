@@ -345,8 +345,8 @@ describe('className values', () => {
       }
       expect(code, rel(file)).not.toMatch(/\bclass=|\bclassName\s*=\s*\{\s*`|\bclsx\(|\bcx\(/);
     }
-    // 56 `className=` attributes counted by grep over the non-test .tsx files.
-    expect(seen).toBe(56);
+    // 55 `className=` attributes counted by grep over the non-test .tsx files.
+    expect(seen).toBe(55);
   });
 
   it('the className classifier rejects what the conventions forbid', () => {
