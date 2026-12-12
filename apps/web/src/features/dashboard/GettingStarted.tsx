@@ -8,7 +8,7 @@ import { Card, Icon, LinkButton } from '@budget-kit/ui';
 import { expensesForMonth } from '@/lib/budget';
 import { useBudget } from '@/state/BudgetProvider';
 
-export const WELCOME =
+const WELCOME =
   'Welcome. Start on the Plan page: enter your monthly income and add the categories you spend on.';
 
 interface Step {
@@ -19,7 +19,6 @@ interface Step {
   linkLabel?: string;
 }
 
-/** A first-run checklist, shown until the first month has income, categories and an expense. */
 export function GettingStarted(): ReactElement | null {
   const budget = useBudget();
   if (budget.status !== 'ready') return null;
@@ -28,21 +27,21 @@ export function GettingStarted(): ReactElement | null {
   const steps: Step[] = [
     {
       title: 'Add your monthly income',
-      hint: 'This is the money you give jobs to.',
+      hint: 'What you expect to earn this month.',
       done: state.incomeCents > 0,
       href: '/plan',
       linkLabel: 'Add income',
     },
     {
       title: 'Add the categories you spend on',
-      hint: 'Rent, groceries, transport: one click each from the suggestions.',
+      hint: 'Pick from suggestions like Rent and Groceries, or add your own.',
       done: state.categories.length > 0,
       href: '/plan',
       linkLabel: 'Add categories',
     },
     {
       title: 'Record your first expense',
-      hint: 'Use the Add expense button whenever you spend.',
+      hint: 'Use Add expense each time you spend money.',
       done: expensesForMonth(state).length > 0,
     },
   ];
@@ -55,8 +54,7 @@ export function GettingStarted(): ReactElement | null {
   return (
     <Card
       title="Getting started"
-      description={book.months.length === 0 ? WELCOME : `${doneCount} of ${steps.length} done. Your budget is almost ready.`}
-      // One action for the next step, in the header like every other card's action.
+      description={book.months.length === 0 ? WELCOME : `${doneCount} of ${steps.length} done.`}
       action={
         next?.href !== undefined ? (
           <LinkButton href={next.href} linkComponent={Link}>

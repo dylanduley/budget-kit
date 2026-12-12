@@ -37,7 +37,7 @@
 .header,
 .cell,
 .rowHeader {
-  /* The region scrolls sideways on narrow screens, so cells keep whole words instead of breaking letters. */
+  /* The region scrolls sideways on narrow screens, so cells don't need to wrap. */
   overflow-wrap: normal;
   white-space: nowrap;
   padding: var(--bk-space-3) var(--bk-space-4);

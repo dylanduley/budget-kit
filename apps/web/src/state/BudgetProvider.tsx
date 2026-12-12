@@ -46,7 +46,6 @@ export interface BudgetActions {
   addCategory(input: NewCategory): string;
   updateCategory(id: string, patch: CategoryPatch): void;
   removeCategory(id: string): void;
-  /** Sets several planned amounts as one change (one save). */
   setPlannedAmounts(plans: Readonly<Record<string, number>>): void;
   addExpense(input: NewExpense): string;
   updateExpense(id: string, input: NewExpense): void;

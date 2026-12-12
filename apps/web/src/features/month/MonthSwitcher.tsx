@@ -34,7 +34,7 @@ export function MonthSwitcher(): ReactElement | null {
   const previous = adjacentMonth(months, budget.viewedMonth, -1);
   const next = adjacentMonth(months, budget.viewedMonth, 1);
 
-  // The label comes first so the buttons, pinned to the right of the page header, never move as the name changes.
+  // Label first, so the buttons stay put when the month name changes length.
   return (
     <div className="flex items-center gap-3">
       <p className="font-semibold text-text" aria-live="polite">
@@ -74,7 +74,6 @@ export function MonthSwitcher(): ReactElement | null {
   );
 }
 
-/** Notes about the viewed month, shown under the page header. */
 export function MonthNotes(): ReactElement | null {
   const budget = useBudget();
   if (budget.status !== 'ready') return null;

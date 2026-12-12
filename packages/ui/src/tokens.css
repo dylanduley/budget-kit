@@ -108,11 +108,11 @@
   /* Shadows */
   --bk-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 1px rgb(15 23 42 / 0.04);
   --bk-shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 4px rgb(15 23 42 / 0.04);
-  /* Marks the current link in a vertical navigation list. */
+  /* Current link in a vertical NavBar */
   --bk-shadow-indicator: inset 3px 0 0 var(--bk-color-primary);
   --bk-shadow-lg: 0 20px 40px -12px rgb(15 23 42 / 0.25), 0 4px 12px rgb(15 23 42 / 0.08);
 
-  /* Inverse surfaces (the app sidebar). AppFrame maps these onto the semantic colors inside it. */
+  /* Inverse colours for the app sidebar. AppFrame maps the semantic colours onto these. */
   --bk-inverse-bg: #0d1a30;
   --bk-inverse-surface: #16263f;
   --bk-inverse-surface-subtle: #20355a;
@@ -126,7 +126,7 @@
   --bk-inverse-on-primary: #0d1a30;
   --bk-inverse-primary-text: #c4dbff;
 
-  /* Categorical chart colors: 3:1 against surfaces, assigned to categories in order */
+  /* Chart colours, at least 3:1 against surfaces */
   --bk-chart-1: #2563eb;
   --bk-chart-2: #0e8a7d;
   --bk-chart-3: #d9480f;

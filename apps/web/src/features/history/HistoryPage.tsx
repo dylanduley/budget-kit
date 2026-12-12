@@ -24,7 +24,7 @@ export function HistoryPage(): ReactElement {
 
   return (
     <>
-      <PageHeader title="History" subtitle="How every month you have tracked turned out." />
+      <PageHeader title="History" subtitle="Every month you've tracked, newest first." />
       <HistoryInsights />
       <MonthsTable />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

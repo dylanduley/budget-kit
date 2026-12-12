@@ -7,11 +7,9 @@ export interface EmptyStateProps extends Omit<ComponentPropsWithRef<'div'>, 'chi
   title: string;
   description?: string;
   icon?: IconName;
-  /** A call to action, such as a Button. */
   action?: ReactNode;
 }
 
-/** A friendly placeholder for a list or page with nothing in it yet. */
 export function EmptyState({ title, description, icon, action, className, ...rest }: EmptyStateProps): ReactElement {
   return (
     <div {...rest} className={className ? `${styles.root} ${className}` : styles.root}>

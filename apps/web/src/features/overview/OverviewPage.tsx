@@ -22,7 +22,7 @@ export function OverviewPage(): ReactElement {
 
   return (
     <>
-      <PageHeader title="Overview" subtitle="Your money at a glance." actions={<MonthSwitcher />} />
+      <PageHeader title="Overview" actions={<MonthSwitcher />} />
       <MonthNotes />
       <Dashboard />
     </>

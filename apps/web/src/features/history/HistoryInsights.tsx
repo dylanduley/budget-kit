@@ -29,13 +29,13 @@ export function HistoryInsights(): ReactElement | null {
           <Stat variant="tile" icon="calendar" label="Months tracked" value={String(summaries.length)} />
         </li>
         <li>
-          <Stat variant="tile" icon="spending" label="Average spent a month" value={formatMoney(averageSpent)} />
+          <Stat variant="tile" icon="spending" label="Average monthly spending" value={formatMoney(averageSpent)} />
         </li>
         <li>
           <Stat
             variant="tile"
             icon="wallet"
-            label="Income left over, all months"
+            label="Total left over"
             value={withIncome.length === 0 ? 'Not set' : formatMoney(saved)}
             tone={saved < 0 ? 'bad' : 'neutral'}
             change={saved < 0 ? `Spent ${formatMoney(-saved)} more than you earned` : undefined}

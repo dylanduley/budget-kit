@@ -5,13 +5,13 @@ import { BOOK } from '@/test/fixtures';
 import { renderApp } from '@/test/renderApp';
 
 describe('History insights', () => {
-  it('shows months tracked, the average spent and the income left over across months', () => {
+  it('shows months tracked, average monthly spending and the total left over', () => {
     renderApp({ book: BOOK, path: '/history' });
     expect(screen.getByText('Months tracked').parentElement).toHaveTextContent('2');
     // (3,494.82 + 1,694.82) / 2, rounded down.
-    expect(screen.getByText('Average spent a month').parentElement).toHaveTextContent('$2,594.82');
+    expect(screen.getByText('Average monthly spending').parentElement).toHaveTextContent('$2,594.82');
     // -494.82 + 1,505.18
-    expect(screen.getByText('Income left over, all months').parentElement).toHaveTextContent('$1,010.36');
+    expect(screen.getByText('Total left over').parentElement).toHaveTextContent('$1,010.36');
   });
 
   it('reads every month of the chart, oldest first, for screen readers', () => {

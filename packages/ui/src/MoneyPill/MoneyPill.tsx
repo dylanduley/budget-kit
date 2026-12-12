@@ -5,12 +5,11 @@ import styles from './MoneyPill.module.css';
 export type MoneyPillTone = 'positive' | 'zero' | 'warning' | 'negative';
 
 export interface MoneyPillProps extends Omit<ComponentPropsWithRef<'span'>, 'children'> {
-  /** The formatted amount. The sign or nearby text must carry the meaning, not the colour alone. */
+  /** Formatted amount. Don't rely on the colour alone: show a minus sign or a label nearby. */
   children: string;
   tone?: MoneyPillTone;
 }
 
-/** A rounded amount, coloured by state: YNAB's "Available" bubble. */
 export function MoneyPill({ children, tone = 'zero', className, ...rest }: MoneyPillProps): ReactElement {
   return (
     <span

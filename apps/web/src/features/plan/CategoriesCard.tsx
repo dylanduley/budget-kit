@@ -85,7 +85,7 @@ export function CategoriesCard(): ReactElement | null {
         count += 1;
       }
     }
-    // One change, so a failure leaves every plan as it was.
+    // A single change, so an error leaves every plan as it was.
     try {
       if (count > 0) actions.setPlannedAmounts(plans);
     } catch (error) {
@@ -130,7 +130,7 @@ export function CategoriesCard(): ReactElement | null {
   return (
     <Card
       title="Categories"
-      description="What you plan to spend in each category, what you've spent and what's still available."
+      description="Planned, spent and available for each category."
       action={
         <div className="flex flex-wrap gap-2">
           {last !== null && fillable.length > 0 ? (

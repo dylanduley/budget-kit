@@ -4,22 +4,15 @@ import { Icon } from '../Icon/Icon';
 import styles from './AppFrame.module.css';
 
 export interface AppFrameProps {
-  /** Product name shown with the logo mark at the top of the banner. */
   brand: string;
-  /** The primary action, such as an Add expense button: beside the brand on phones, under it on wide screens. */
+  /** Beside the brand on phones, under it on wide screens. */
   action?: ReactNode;
-  /** The rest of the banner: month switcher, navigation. */
   sidebar: ReactNode;
-  /** The page itself, rendered inside <main>. */
   children: ReactNode;
-  /** Props for the <main> element, such as aria-busy. */
   mainProps?: Omit<ComponentPropsWithRef<'main'>, 'children' | 'className'>;
 }
 
-/**
- * The page frame: the banner as a dark sidebar beside the main content from the md breakpoint,
- * and as a top bar below it. Components inside the banner use the inverse (dark) colours.
- */
+/** The banner is a dark sidebar from 48rem and a top bar below that. Components inside it use the inverse colours. */
 export function AppFrame({ brand, action, sidebar, children, mainProps }: AppFrameProps): ReactElement {
   return (
     <div className={styles.frame}>

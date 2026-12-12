@@ -16,7 +16,7 @@ export interface LinkButtonProps {
   href: string;
   variant?: ButtonVariant;
   size?: ButtonSize;
-  /** Rendered instead of <a>, for client-side routing (for example next/link). */
+  /** For client-side routing, such as next/link. Defaults to <a>. */
   linkComponent?: ComponentType<LinkButtonLinkProps>;
   className?: string;
   children: ReactNode;
@@ -26,7 +26,7 @@ function DefaultLink({ children, ...props }: LinkButtonLinkProps) {
   return <a {...props}>{children}</a>;
 }
 
-/** A link that looks like a Button. Use it when the action goes to another page, so it opens in a new tab and reads as a link. */
+/** Looks like a Button. Use it for actions that go to another page. */
 export function LinkButton({
   href,
   variant = 'primary',

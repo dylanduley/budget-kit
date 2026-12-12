@@ -11,9 +11,8 @@ export interface StatProps extends Omit<ComponentPropsWithRef<'div'>, 'children'
   value: string;
   change?: string;
   tone?: StatTone;
-  /** 'tile' draws the stat as a filled tile with room for an icon. Default 'plain'. */
+  /** 'tile' adds a border and background. Default 'plain'. */
   variant?: StatVariant;
-  /** Decorative icon shown in a tile. */
   icon?: IconName;
 }
 

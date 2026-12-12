@@ -34,7 +34,7 @@ export function IncomeCard(): ReactElement | null {
   }
 
   return (
-    <Card title="Income" description="What you expect to earn this month. Everything you plan comes out of this.">
+    <Card title="Income" description="What you expect to earn this month.">
       <div className="max-w-sm">
         <MoneyField
           label="Monthly income (USD)"

@@ -5,7 +5,6 @@ import styles from './NavBar.module.css';
 export interface NavBarItem {
   href: string;
   label: string;
-  /** Optional decorative icon shown before the label. */
   icon?: IconName;
 }
 
@@ -25,7 +24,7 @@ export interface NavBarProps extends Omit<ComponentPropsWithRef<'nav'>, 'childre
   items: readonly NavBarItem[];
   currentHref: string | null;
   linkComponent?: ComponentType<NavBarLinkProps>;
-  /** 'tabs' (default) is a wrapping row; 'sidebar' stacks the links in a column from the sm breakpoint. */
+  /** 'sidebar' is a row of tabs below 48rem and a column from 48rem. Default 'tabs'. */
   variant?: NavBarVariant;
 }
 

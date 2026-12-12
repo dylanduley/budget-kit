@@ -27,7 +27,7 @@ export function PlanPage(): ReactElement {
   const key = `${budget.viewedMonth}:${budget.generation}`;
   return (
     <>
-      <PageHeader title="Plan" subtitle="Give every dollar a job." actions={<MonthSwitcher />} />
+      <PageHeader title="Plan" subtitle="Decide how much of your income goes to each category." actions={<MonthSwitcher />} />
       <MonthNotes />
       <ReadyToAssign totals={getTotals(budget.state)} onPlanPage />
       <IncomeCard key={`income:${key}`} />

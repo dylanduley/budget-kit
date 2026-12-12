@@ -5,19 +5,15 @@ import styles from './SummaryBanner.module.css';
 export type SummaryBannerTone = 'positive' | 'zero' | 'negative' | 'neutral';
 
 export interface SummaryBannerProps extends Omit<ComponentPropsWithRef<'section'>, 'children' | 'title'> {
-  /** What the figure is, such as "Ready to assign". Names the region. */
+  /** Also names the region. */
   label: string;
-  /** The formatted figure. */
   value: string;
-  /** One sentence saying what the figure means and what to do. Carries the meaning that the colour shows. */
+  /** Say in words what the tone colour means. */
   description?: string;
-  /** positive: money to give a job; zero: all done; negative: over-assigned; neutral: not set up. */
   tone?: SummaryBannerTone;
-  /** Controls shown on the right, such as a link to the Plan page. */
   action?: ReactNode;
 }
 
-/** A prominent headline figure, like YNAB's "Ready to Assign". */
 export function SummaryBanner({
   label,
   value,

@@ -2,7 +2,7 @@
 
 A design system and a budget planning app, built by an **AI agent team** that I set up and led.
 
-- **Component library** (`packages/ui`): 22 accessible React components (including charts, an app frame and a summary banner), documented in Storybook. → _Storybook link_
+- **Component library** (`packages/ui`): 23 accessible React components (including charts, an app frame and a summary banner), documented in Storybook. → _Storybook link_
 - **Budget planner** (`apps/web`): a Next.js app built only from those components. It has four pages (Overview, Spending, Plan, History) and keeps every month you use: income, planned spending per category, and expenses, with a month switcher to move between months. Data is saved in the browser's `localStorage`. → _App link_
 
 ## Structure
@@ -14,9 +14,9 @@ A design system and a budget planning app, built by an **AI agent team** that I 
 
 ## The budget planner
 
-**Pages.** Overview leads with a YNAB-style **Ready to assign** banner (income not yet given to a category: green with money to assign, indigo when every dollar has a job, red when over-assigned), then the month's Summary (income, planned, spent, left to spend with a daily allowance for the rest of the month), a donut chart of where the money went, each category's progress and Available amount, and the five most recent expenses. Spending lists the month's expenses, newest first, with search, a category filter, a filtered total, Edit and Delete on every row, and CSV export. Plan sets the month's income and categories in a budget grid (planned, spent and an Available pill per category); five suggested category names can be added with one click, and **Use <last month> spending** sets every plan to what the category spent in the latest earlier month. History has headline stats, an income-vs-spending bar chart for the last six months, every month you have used with a `View` button, a JSON backup download and `Delete all data`.
+**Pages.** Overview shows how much income is still ready to assign to a category, the month's totals (income, planned, spent, and left to spend with a daily figure for the rest of the month), a donut chart of spending by category, each category's progress and available amount, and the five most recent expenses. On a first run it shows a three-step checklist instead of empty cards. Spending lists the month's expenses, newest first, with search, a category filter, edit and delete on each row, and CSV export. Plan sets the month's income and categories and shows planned, spent and available for each category; five suggested category names can be added with one click, and a button copies last month's spending into this month's plan. History has totals across months, an income and spending chart for the last six months, a `View` button for each month, a JSON backup download and `Delete all data`.
 
-The banner is a dark sidebar on wide screens (brand, `Add expense`, the month switcher, then the navigation) and a compact top bar with a tab row on phones. The month switcher is hidden on History.
+The sidebar holds the site name, `Add expense` (once the month has a category) and the navigation; on phones it becomes a top bar with a row of tabs. Overview, Spending and Plan show the month switcher in the page header.
 
 **Months.** Each month is kept separately. `Previous` and `Next` move between the months you have used and the current month. A month you have not changed yet starts as a copy of the latest earlier month's income and categories, with no expenses; nothing is saved until you change something. Past months can be edited. Changing the month deletes nothing.
 

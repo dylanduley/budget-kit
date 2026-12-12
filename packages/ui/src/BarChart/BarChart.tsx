@@ -5,28 +5,27 @@ import styles from './BarChart.module.css';
 
 export interface BarSeries {
   name: string;
-  /** Palette position; null for the neutral colour. */
+  /** null uses the neutral colour. */
   colorIndex: number | null;
 }
 
 export interface BarGroup {
   id: string;
   label: string;
-  /** One non-negative number per series, in series order. */
+  /** In series order. */
   values: number[];
-  /** The values as people should read them, in series order. */
+  /** The formatted values, in series order. */
   valueTexts: string[];
 }
 
 export interface BarChartProps extends Omit<ComponentPropsWithRef<'figure'>, 'children'> {
-  /** Names the chart, such as "Income and spending by month". */
   label: string;
   series: BarSeries[];
   groups: BarGroup[];
   emptyText?: string;
 }
 
-/** Grouped vertical bars. The bars are decorative; a visually hidden list carries every value. */
+/** The bars are hidden from screen readers; a visually hidden list reads every value instead. */
 export function BarChart({
   label,
   series,

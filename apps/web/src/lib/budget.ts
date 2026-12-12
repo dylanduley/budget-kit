@@ -176,7 +176,6 @@ export function updateCategory(state: BudgetState, id: string, patch: CategoryPa
   };
 }
 
-/** Sets several planned amounts in one change; unknown ids are ignored. */
 export function setPlannedAmounts(state: BudgetState, plans: Readonly<Record<string, number>>): BudgetState {
   for (const cents of Object.values(plans)) assertAmount(cents, 0);
   let changed = false;

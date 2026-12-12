@@ -6,7 +6,7 @@
   font-family: var(--bk-font-sans);
 }
 
-/* Remap the semantic colours so every component in the sidebar renders in its inverse form. */
+/* Components inside the sidebar pick up the inverse colours through these. */
 .sidebar {
   --bk-color-bg: var(--bk-inverse-bg);
   --bk-color-surface: var(--bk-inverse-surface);
@@ -22,7 +22,7 @@
   --bk-color-primary-subtle: var(--bk-inverse-surface-subtle);
   --bk-color-primary-text: var(--bk-inverse-primary-text);
   --bk-color-focus: var(--bk-inverse-primary);
-  /* Custom properties resolve where they are declared, so the ring must be rebuilt here. */
+  /* These are resolved where they are declared, so they must be redeclared here to use the inverse colours. */
   --bk-focus-ring: 0 0 0 2px var(--bk-inverse-bg), 0 0 0 4px var(--bk-inverse-primary);
   --bk-shadow-indicator: inset 3px 0 0 var(--bk-inverse-primary);
 

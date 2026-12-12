@@ -62,13 +62,12 @@
   min-width: 0;
 }
 
-/* Sidebar: a row of pills on phones, a column of full-width links from the sm breakpoint. */
+/* Sidebar variant: a row of tabs below 48rem, a column of links from 48rem. */
 .nav[data-variant='sidebar'] .list {
   flex-wrap: nowrap;
   overflow-x: auto;
 }
 
-/* Phones: an even row of tabs, icon over label. */
 .nav[data-variant='sidebar'] .item {
   flex: 1 1 0;
 }
@@ -98,7 +97,7 @@
     overflow-x: visible;
   }
 
-  /* In the column, a bar on the left marks the current link instead of the underline used for tabs. */
+  /* A left bar replaces the tab underline in the column layout. */
   .nav[data-variant='sidebar'] .link[data-current='true'] {
     border-bottom-color: var(--bk-color-surface-subtle);
     box-shadow: var(--bk-shadow-indicator);

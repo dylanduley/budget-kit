@@ -64,7 +64,7 @@ describe('Overview page: seeded SCENARIO', () => {
     expect(stat('Spent')).toHaveTextContent('$1,694.82');
     expect(stat('Left to spend')).toHaveTextContent('$1,505.18');
     expect(screen.getByRole('region', { name: 'Ready to assign' })).toHaveTextContent('$930.00');
-    expect(screen.getByRole('region', { name: 'Ready to assign' })).toHaveTextContent('Not yet assigned to a category');
+    expect(screen.getByRole('region', { name: 'Ready to assign' })).toHaveTextContent('Not assigned to a category yet.');
   });
 
   it('marks Eating out Over budget with text, and others show what is available', () => {
@@ -89,7 +89,7 @@ describe('Overview page: seeded SCENARIO', () => {
     renderApp({ state: { ...SCENARIO, incomeCents: 100000 }, path: '/' });
     expect(stat('Left to spend')).toHaveTextContent('-$694.82');
     expect(stat('Left to spend')).toHaveTextContent('Spent $694.82 more than your income');
-    expect(screen.getByRole('region', { name: 'Ready to assign' })).toHaveTextContent('Planned $1,270.00 more than your income');
+    expect(screen.getByRole('region', { name: 'Ready to assign' })).toHaveTextContent("You've planned $1,270.00 more than your income");
   });
 
   it('a category with no plan shows No plan set and Spent, and removed categories are counted in a line', () => {

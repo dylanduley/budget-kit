@@ -1,4 +1,3 @@
-/* Ring above legend, centred: fills a tall card evenly and still reads well when short. */
 .root {
   display: flex;
   flex: 1 1 auto;

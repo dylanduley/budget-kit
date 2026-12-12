@@ -15,7 +15,7 @@ export function BackupCard(): ReactElement | null {
   return (
     <Card
       title="Back up your data"
-      description="Your budget lives only in this browser. Save a copy of every month as a JSON file."
+      description="Your budget is saved only in this browser. Download a copy of every month as a JSON file."
     >
       <DownloadButton
         className="self-start"

@@ -45,7 +45,7 @@ export const contrastPairs: ContrastPair[] = [
   // Current NavBar link's 2px bottom border: against its own background and the page behind it.
   { text: '--bk-color-primary', background: '--bk-color-primary-subtle', min: 3 },
   { text: '--bk-color-primary', background: '--bk-color-bg', min: 3 },
-  // Inverse surfaces (the AppFrame sidebar remaps the semantic colors to these).
+  // Inverse colours used in the AppFrame sidebar.
   { text: '--bk-inverse-text', background: '--bk-inverse-bg', min: 4.5 },
   { text: '--bk-inverse-text', background: '--bk-inverse-surface', min: 4.5 },
   { text: '--bk-inverse-text', background: '--bk-inverse-surface-subtle', min: 4.5 },
@@ -63,10 +63,9 @@ export const contrastPairs: ContrastPair[] = [
   { text: '--bk-inverse-primary', background: '--bk-inverse-bg', min: 3 },
   { text: '--bk-inverse-primary', background: '--bk-inverse-surface', min: 3 },
   { text: '--bk-inverse-primary', background: '--bk-inverse-surface-subtle', min: 3 },
-  // SummaryBanner: white text on the solid status colors, and the primary solid.
+  // SummaryBanner's white text on its solid backgrounds.
   { text: '--bk-color-on-primary', background: '--bk-success-600', min: 4.5 },
   { text: '--bk-color-on-primary', background: '--bk-primary-800', min: 4.5 },
-  // Chart marks against the surfaces they sit on.
   { text: '--bk-chart-1', background: '--bk-color-surface', min: 3 },
   { text: '--bk-chart-2', background: '--bk-color-surface', min: 3 },
   { text: '--bk-chart-3', background: '--bk-color-surface', min: 3 },

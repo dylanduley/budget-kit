@@ -73,9 +73,9 @@ function tone(label: string): string | null {
 }
 
 // Ready to assign (income not given to a category) is the SummaryBanner above the Summary card.
-const POSITIVE = 'Not yet assigned to a category. Give these dollars a job.';
-const ZERO = 'Every dollar has a job. Nicely done.';
-const NOT_SET = 'Enter your monthly income on the Plan page, then give every dollar a job.';
+const POSITIVE = 'Not assigned to a category yet.';
+const ZERO = 'All of your income is assigned to categories.';
+const NOT_SET = 'Enter your monthly income on the Plan page to get started.';
 
 function banner(): HTMLElement {
   return screen.getByRole('region', { name: 'Ready to assign' });
@@ -143,7 +143,7 @@ describe('SCENARIO Stats', () => {
     expect(within(region).getAllByRole('listitem')).toHaveLength(4);
   });
 
-  it('shows Not yet assigned to a category in the banner, the daily allowance on Left to spend and no change on the others', async () => {
+  it('shows Not assigned to a category yet in the banner, the daily allowance on Left to spend and no change on the others', async () => {
     await show(SCENARIO);
     expect(bannerText()).toBe(POSITIVE);
     expect(statChange('Income')).toBeNull();
@@ -301,9 +301,9 @@ describe('over-planned', () => {
     await show(state);
     expect(bannerValue()).toBe('-$270.00');
     expect(bannerTone()).toBe('negative');
-    expect(bannerText()).toBe('Planned $270.00 more than your income. Lower a category to fix it.');
+    expect(bannerText()).toBe("You've planned $270.00 more than your income. Lower a category to fix it.");
     expect(banner()).toHaveTextContent('more than your income');
-    expect(screen.queryByText('Not yet assigned to a category')).not.toBeInTheDocument();
+    expect(screen.queryByText(POSITIVE)).not.toBeInTheDocument();
   });
 
   it('shows Left to spend $305.18 neutral', async () => {
@@ -453,11 +453,11 @@ describe('no categories', () => {
     const steps = within(checklist).getAllByRole('listitem');
     expect(steps.map((li) => li.textContent)).toEqual([
       'Add your monthly incomeDone',
-      'Add the categories you spend onRent, groceries, transport: one click each from the suggestions.',
-      'Record your first expenseUse the Add expense button whenever you spend.',
+      'Add the categories you spend onPick from suggestions like Rent and Groceries, or add your own.',
+      'Record your first expenseUse Add expense each time you spend money.',
     ]);
     expect(within(checklist).getByRole('link', { name: 'Add categories' })).toHaveAttribute('href', '/plan');
-    expect(within(checklist).getByText('1 of 3 done. Your budget is almost ready.')).toBeInTheDocument();
+    expect(within(checklist).getByText('1 of 3 done.')).toBeInTheDocument();
   });
 
   it('shows the category list again once spending exists, even with every category removed', async () => {

@@ -15,7 +15,7 @@
   font-family: var(--bk-font-sans);
 }
 
-/* Solid tones: the banner's own text is white; nested controls keep their surface colours. */
+/* Only the banner's own text turns white, so buttons inside keep their normal colours. */
 .banner[data-tone='positive'],
 .banner[data-tone='zero'],
 .banner[data-tone='negative'] {

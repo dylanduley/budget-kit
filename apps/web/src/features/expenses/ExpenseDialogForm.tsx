@@ -21,7 +21,7 @@ export interface ExpenseDialogFormProps {
   actions: BudgetActions;
   amountRef: RefObject<HTMLInputElement | null>;
   onSaved: (expense: NewExpense) => void;
-  /** The expense being edited. Without it the form adds a new expense. */
+  /** Edits this expense instead of adding a new one. */
   editing?: Expense;
 }
 

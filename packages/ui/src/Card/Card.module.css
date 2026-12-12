@@ -1,4 +1,4 @@
-/* A column, so a card stretched by its grid row grows its body and its content can fill or centre in it. */
+/* A column, so a card stretched to its row's height grows its body rather than leaving a gap. */
 .card {
   box-sizing: border-box;
   display: flex;
