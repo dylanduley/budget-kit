@@ -1,6 +1,9 @@
 .root {
+  box-sizing: border-box;
   overflow-x: auto;
   max-width: 100%;
+  border: 1px solid var(--bk-color-border);
+  border-radius: var(--bk-radius-md);
 }
 
 .root:focus-visible {

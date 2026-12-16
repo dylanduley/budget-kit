@@ -206,14 +206,16 @@ export function ExpenseList(): ReactElement | null {
             </p>
           }
         />
+        {state.categories.length === 0 ? (
+          <p className="text-sm text-text-muted">Add a category on the Plan page before adding expenses.</p>
+        ) : null}
+        {error !== null ? (
+          <p role="alert" data-part="action-error">
+            {error}
+          </p>
+        ) : null}
       </div>
       <StatusMessage visuallyHidden message={announcement.message} announceKey={announcement.key} />
-      {state.categories.length === 0 ? <p>Add a category on the Plan page before adding expenses.</p> : null}
-      {error !== null ? (
-        <p role="alert" data-part="action-error">
-          {error}
-        </p>
-      ) : null}
       {editing !== undefined ? (
         <EditExpenseDialog
           expense={editing}

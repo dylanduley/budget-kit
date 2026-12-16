@@ -1,0 +1,9 @@
+.panel {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--bk-space-4);
+  border: 1px solid var(--bk-color-border);
+  border-radius: var(--bk-radius-lg);
+  background: var(--bk-color-bg);
+  overflow-wrap: anywhere;
+}

@@ -359,3 +359,15 @@ describe('MonthSwitcher: accessibility (axe)', () => {
     await expectNoAxeViolations();
   });
 });
+
+describe('MonthSwitcher: This month', () => {
+  it('appears only away from the current month and brings you back to it', async () => {
+    const { user } = renderApp({ book: BOOK, path: '/' });
+    expect(screen.queryByRole('button', { name: 'This month' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Previous month' }));
+    expect(within(screen.getByRole('main')).getByText('October 2026')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'This month' }));
+    expect(within(screen.getByRole('main')).getByText('November 2026')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'This month' })).not.toBeInTheDocument();
+  });
+});

@@ -22,3 +22,5 @@ export { EmptyState, type EmptyStateProps } from './EmptyState/EmptyState';
 export { DownloadButton, type DownloadButtonProps } from './DownloadButton/DownloadButton';
 export { PageHeader, type PageHeaderProps } from './PageHeader/PageHeader';
 export { LinkButton, type LinkButtonLinkProps, type LinkButtonProps } from './LinkButton/LinkButton';
+export { Steps, type StepItem, type StepStatus, type StepsProps } from './Steps/Steps';
+export { Panel, type PanelProps } from './Panel/Panel';

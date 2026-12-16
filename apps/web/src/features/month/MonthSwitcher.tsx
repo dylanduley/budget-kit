@@ -30,7 +30,7 @@ export function MonthSwitcher(): ReactElement | null {
 
   if (budget.status !== 'ready' || pathname === '/history') return null;
 
-  const { months, viewMonth } = budget;
+  const { months, currentMonth, viewMonth } = budget;
   const previous = adjacentMonth(months, budget.viewedMonth, -1);
   const next = adjacentMonth(months, budget.viewedMonth, 1);
 
@@ -70,6 +70,11 @@ export function MonthSwitcher(): ReactElement | null {
           <Icon name="chevron-right" size={16} />
         </Button>
       </div>
+      {budget.viewedMonth !== currentMonth ? (
+        <Button variant="ghost" size="sm" onClick={() => viewMonth(currentMonth)}>
+          This month
+        </Button>
+      ) : null}
     </div>
   );
 }

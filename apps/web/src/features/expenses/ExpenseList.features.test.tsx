@@ -100,3 +100,19 @@ describe('ExpenseList: edit', () => {
     await expectNoAxeViolations();
   });
 });
+
+describe('Add expense: one category', () => {
+  it('preselects the only category, but not when there are several', async () => {
+    const only = { ...SCENARIO, categories: SCENARIO.categories.slice(0, 1), expenses: [] };
+    const view = renderApp({ state: only, path: '/spending' });
+    await view.user.click(screen.getByRole('button', { name: 'Add expense' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add expense' });
+    expect(within(dialog).getByRole('combobox', { name: 'Category' })).toHaveValue('suggested-rent');
+    view.unmount();
+
+    const many = renderApp({ state: SCENARIO, path: '/spending' });
+    await many.user.click(screen.getByRole('button', { name: 'Add expense' }));
+    const second = await screen.findByRole('dialog', { name: 'Add expense' });
+    expect(within(second).getByRole('combobox', { name: 'Category' })).toHaveValue('');
+  });
+});

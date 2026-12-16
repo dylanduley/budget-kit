@@ -19,6 +19,7 @@ const PATHS = {
   'arrow-right': 'M5 12h14M13 6l6 6-6 6',
   copy: 'M9 9h10v10H9zM5 15V5h10',
   circle: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
   'check-circle': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l2.7 2.7L16 10',
   close: 'M6 6l12 12M18 6L6 18',
 } as const;

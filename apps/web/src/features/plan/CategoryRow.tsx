@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import type { ReactElement, Ref } from 'react';
 
-import { Button, Icon, MoneyField, MoneyPill, SwatchDot, TextField } from '@budget-kit/ui';
+import { Button, Icon, MoneyField, MoneyPill, Panel, SwatchDot, TextField } from '@budget-kit/ui';
 import type { MoneyParseResult } from '@budget-kit/ui';
 
 import { type BudgetState, type Category, categoryLabel, categoryNameError } from '@/lib/budget';
@@ -91,52 +91,54 @@ export function CategoryRow({
   const tone = availableTone(category.plannedCents, spentCents);
 
   return (
-    <li className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-end xl:grid-cols-12">
-      <div className="flex items-end gap-3 xl:col-span-4">
-        <div className="flex p-3">
-          <SwatchDot colorIndex={position - 1} />
+    <Panel as="li">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-end xl:grid-cols-12">
+        <div className="flex items-end gap-3 xl:col-span-4">
+          <div className="flex p-3">
+            <SwatchDot colorIndex={position - 1} />
+          </div>
+          <TextField
+            className="w-full"
+            label={`Category ${position} name`}
+            value={nameDraft}
+            error={nameError ?? undefined}
+            onChange={(event) => handleNameChange(event.target.value)}
+            onBlur={handleNameBlur}
+          />
         </div>
-        <TextField
-          className="w-full"
-          label={`Category ${position} name`}
-          value={nameDraft}
-          error={nameError ?? undefined}
-          onChange={(event) => handleNameChange(event.target.value)}
-          onBlur={handleNameBlur}
+        <MoneyField
+          ref={plannedRef}
+          className="xl:col-span-3"
+          label={`Category ${position} planned (USD)`}
+          value={plannedDraft}
+          error={plannedError ?? undefined}
+          validateOn="change"
+          onChange={handlePlannedChange}
         />
-      </div>
-      <MoneyField
-        ref={plannedRef}
-        className="xl:col-span-3"
-        label={`Category ${position} planned (USD)`}
-        value={plannedDraft}
-        error={plannedError ?? undefined}
-        validateOn="change"
-        onChange={handlePlannedChange}
-      />
-      <div className="flex items-center justify-between gap-3 xl:col-span-3 xl:flex-col xl:items-end xl:gap-1">
-        <p className="text-sm text-text-muted">Spent {formatMoney(spentCents)}</p>
-        <p className="text-sm text-text-muted">
-          {availableCents < 0 ? 'Overspent ' : 'Available '}
-          <MoneyPill tone={tone}>{formatMoney(availableCents)}</MoneyPill>
-        </p>
-      </div>
-      <div className="flex flex-col items-start gap-2 sm:items-end xl:col-span-2">
-        <Button
-          ref={(element) => registerRemove(id, element)}
-          variant="ghost"
-          aria-label={`Remove ${categoryLabel(state, id)}`}
-          onClick={() => setRemoveError(onRemove(id))}
-        >
-          <Icon name="trash" size={16} />
-          Remove
-        </Button>
-        {removeError === null ? null : (
-          <p role="alert" data-part="action-error">
-            {removeError}
+        <div className="flex items-center justify-between gap-3 xl:col-span-3 xl:flex-col xl:items-end xl:gap-1">
+          <p className="text-sm text-text-muted">Spent {formatMoney(spentCents)}</p>
+          <p className="text-sm text-text-muted">
+            {availableCents < 0 ? 'Overspent ' : 'Available '}
+            <MoneyPill tone={tone}>{formatMoney(availableCents)}</MoneyPill>
           </p>
-        )}
+        </div>
+        <div className="flex flex-col items-start gap-2 sm:items-end xl:col-span-2">
+          <Button
+            ref={(element) => registerRemove(id, element)}
+            variant="ghost"
+            aria-label={`Remove ${categoryLabel(state, id)}`}
+            onClick={() => setRemoveError(onRemove(id))}
+          >
+            <Icon name="trash" size={16} />
+            Remove
+          </Button>
+          {removeError === null ? null : (
+            <p role="alert" data-part="action-error">
+              {removeError}
+            </p>
+          )}
+        </div>
       </div>
-    </li>
+    </Panel>
   );
 }

@@ -1,0 +1,100 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--bk-font-sans);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  gap: var(--bk-space-3);
+  min-width: 0;
+  padding-bottom: var(--bk-space-5);
+}
+
+.item:last-child {
+  padding-bottom: 0;
+}
+
+/* The line joining one marker to the next. */
+.item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: var(--bk-space-8);
+  bottom: var(--bk-space-1);
+  left: calc(var(--bk-space-4) - 1px);
+  width: 2px;
+  border-radius: var(--bk-radius-full);
+  background: var(--bk-color-border);
+}
+
+.item[data-status='done']:not(:last-child)::before {
+  background: var(--bk-color-success);
+}
+
+.marker {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--bk-space-8);
+  height: var(--bk-space-8);
+  border-radius: var(--bk-radius-full);
+  font-size: var(--bk-font-size-sm);
+  font-weight: var(--bk-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--bk-color-text-muted);
+  background: var(--bk-color-surface-subtle);
+}
+
+.item[data-status='current'] .marker {
+  color: var(--bk-color-on-primary);
+  background: var(--bk-color-primary);
+}
+
+.item[data-status='done'] .marker {
+  color: var(--bk-color-on-status);
+  background: var(--bk-color-success);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-space-1);
+  min-width: 0;
+  padding-top: var(--bk-space-1);
+}
+
+.title {
+  margin: 0;
+  color: var(--bk-color-text);
+  font-weight: var(--bk-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.item[data-status='upcoming'] .title {
+  color: var(--bk-color-text-muted);
+  font-weight: var(--bk-font-weight-medium);
+}
+
+.description {
+  margin: 0;
+  color: var(--bk-color-text-muted);
+  font-size: var(--bk-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

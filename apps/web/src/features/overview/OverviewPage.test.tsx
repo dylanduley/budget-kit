@@ -20,10 +20,11 @@ describe('Overview page: first run', () => {
     expect(screen.getByText(WELCOME)).toBeInTheDocument();
     expect(stat('Left to spend')).toHaveTextContent('Not set');
     expect(stat('Left to spend')).toHaveTextContent(INCOME_PROMPT);
-    expect(screen.getByRole('region', { name: 'Ready to assign' })).toHaveTextContent('Not set');
+    expect(screen.queryByRole('region', { name: 'Ready to assign' })).not.toBeInTheDocument();
     expect(screen.getAllByText(INCOME_PROMPT)).toHaveLength(1);
     const checklist = screen.getByRole('region', { name: 'Getting started' });
     expect(within(checklist).getByRole('link', { name: 'Add income' })).toHaveAttribute('href', '/plan');
+    expect(within(checklist).getAllByRole('listitem')[0]).toHaveAttribute('aria-current', 'step');
   });
 
   it('the welcome line comes before the Summary card', () => {

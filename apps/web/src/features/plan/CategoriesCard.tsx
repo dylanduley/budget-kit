@@ -161,7 +161,7 @@ export function CategoriesCard(): ReactElement | null {
         ) : (
           // Safari/VoiceOver drops list semantics when list-style is none
           // eslint-disable-next-line jsx-a11y/no-redundant-roles
-          <ul role="list" className="m-0 flex list-none flex-col gap-8 p-0">
+          <ul role="list" className="m-0 flex list-none flex-col gap-3 p-0">
             {state.categories.map((category, index) => (
               <CategoryRow
                 key={`${category.id}:${fillKey}`}

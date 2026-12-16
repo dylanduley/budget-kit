@@ -44,22 +44,24 @@ export function Dashboard(): ReactElement | null {
   const summaries = getCategorySummaries(state);
   // Until there is a category or some spending, the Getting started checklist takes the place of these cards.
   const hasContent = state.categories.length > 0 || totals.spentCents > 0;
-  // On a first run the checklist has the Add income link, so the banner doesn't repeat it.
-  const showAssignLink = totals.hasIncome ? totals.unplannedCents !== 0 : book.months.length > 1;
+  // On a first run the Getting started checklist already asks for income, so the banner waits until there is some.
+  const showBanner = totals.hasIncome || book.months.length > 1;
 
   return (
     <>
-      <ReadyToAssign
-        totals={totals}
-        action={
-          showAssignLink ? (
-            <LinkButton href="/plan" variant="secondary" linkComponent={Link}>
-              {totals.hasIncome ? 'Assign money' : 'Add income'}
-              <Icon name="arrow-right" size={18} />
-            </LinkButton>
-          ) : undefined
-        }
-      />
+      {showBanner ? (
+        <ReadyToAssign
+          totals={totals}
+          action={
+            totals.hasIncome && totals.unplannedCents === 0 ? undefined : (
+              <LinkButton href="/plan" variant="secondary" linkComponent={Link}>
+                {totals.hasIncome ? 'Assign money' : 'Add income'}
+                <Icon name="arrow-right" size={18} />
+              </LinkButton>
+            )
+          }
+        />
+      ) : null}
       <GettingStarted />
       <SummaryCard totals={totals} daysLeft={daysLeftInMonth(state.month, today)} />
       {hasContent ? (

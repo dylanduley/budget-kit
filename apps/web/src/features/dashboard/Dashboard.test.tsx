@@ -15,6 +15,7 @@ import {
   updateCategory,
 } from '@/lib/budget';
 import { formatMoney } from '@/lib/format';
+import type { BudgetBook } from '@/lib/months';
 import { BudgetProvider } from '@/state/BudgetProvider';
 import { renderApp } from '@/test/renderApp';
 import { expectNoAxeViolations } from '@/test/axe';
@@ -36,8 +37,8 @@ function Page(): ReactElement {
   );
 }
 
-async function show(state: BudgetState) {
-  const result = renderWithBudget(<Page />, { state });
+async function show(state: BudgetState, book?: BudgetBook) {
+  const result = renderWithBudget(<Page />, { state, book });
   await screen.findByRole('heading', { level: 2, name: 'Summary' });
   return result;
 }
@@ -346,11 +347,11 @@ describe('first run', () => {
     expect(statValue('Planned')).toBe('$0.00');
     expect(statValue('Spent')).toBe('$0.00');
     expect(statValue('Left to spend')).toBe('Not set');
-    expect(bannerValue()).toBe('Not set');
     expect(statChange('Left to spend')).toBe(PROMPT);
-    expect(bannerText()).toBe(NOT_SET);
     expect(tone('Left to spend')).toBe('neutral');
-    expect(bannerTone()).toBe('neutral');
+    // On a first run the Getting started checklist asks for income instead of the banner.
+    expect(screen.queryByRole('region', { name: 'Ready to assign' })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Getting started' })).toBeInTheDocument();
     expect(document.querySelectorAll('[data-tone="bad"]')).toHaveLength(0);
     expect(stat('Left to spend')).not.toHaveTextContent('Bad:');
     expect(document.body.textContent).not.toContain('-$');
@@ -396,7 +397,9 @@ describe('income set, nothing spent', () => {
 
 describe('zero income hides the negative', () => {
   it('SCENARIO with income 0 shows Not set for both rows and keeps Spent and Planned', async () => {
-    await show({ ...SCENARIO, incomeCents: 0 });
+    // A second month means this is not a first run, so the banner shows.
+    const state = { ...SCENARIO, incomeCents: 0 };
+    await show(state, { months: [{ ...SCENARIO, month: '2026-10', expenses: [] }, state] });
     expect(statValue('Left to spend')).toBe('Not set');
     expect(bannerValue()).toBe('Not set');
     expect(statChange('Left to spend')).toBe(PROMPT);
@@ -452,9 +455,9 @@ describe('no categories', () => {
     const checklist = screen.getByRole('region', { name: 'Getting started' });
     const steps = within(checklist).getAllByRole('listitem');
     expect(steps.map((li) => li.textContent)).toEqual([
-      'Add your monthly incomeDone',
-      'Add the categories you spend onPick from suggestions like Rent and Groceries, or add your own.',
-      'Record your first expenseUse Add expense each time you spend money.',
+      'Add your monthly income (Done)What you expect to earn this month.',
+      '2Add the categories you spend on (Current step)Pick from suggestions like Rent and Groceries, or add your own.',
+      '3Record your first expense (Not started)Use Add expense each time you spend money.',
     ]);
     expect(within(checklist).getByRole('link', { name: 'Add categories' })).toHaveAttribute('href', '/plan');
     expect(within(checklist).getByText('1 of 3 done.')).toBeInTheDocument();
@@ -599,11 +602,14 @@ describe('figures equal lib/budget results', () => {
       expect(statValue('Planned')).toBe(formatMoney(totals.plannedCents));
       expect(statValue('Spent')).toBe(formatMoney(totals.spentCents));
       expect(statValue('Left to spend')).toBe(totals.hasIncome ? formatMoney(totals.leftToSpendCents) : 'Not set');
-      expect(bannerValue()).toBe(totals.hasIncome ? formatMoney(totals.unplannedCents) : 'Not set');
+      if (!totals.hasIncome) {
+        // Single-month states are first runs, where the banner waits for income.
+        expect(screen.queryByRole('region', { name: 'Ready to assign' })).not.toBeInTheDocument();
+      } else {
+        expect(bannerValue()).toBe(formatMoney(totals.unplannedCents));
+        expect(bannerTone()).toBe(totals.unplannedCents < 0 ? 'negative' : totals.unplannedCents === 0 ? 'zero' : 'positive');
+      }
       expect(tone('Left to spend')).toBe(totals.hasIncome && totals.leftToSpendCents < 0 ? 'bad' : 'neutral');
-      expect(bannerTone()).toBe(
-        !totals.hasIncome ? 'neutral' : totals.unplannedCents < 0 ? 'negative' : totals.unplannedCents === 0 ? 'zero' : 'positive',
-      );
       const summaries = getCategorySummaries(state);
       expect(screen.queryAllByRole('progressbar')).toHaveLength(summaries.filter((s) => s.hasPlan).length);
       expect(screen.queryAllByText('No plan set')).toHaveLength(summaries.filter((s) => !s.hasPlan).length);

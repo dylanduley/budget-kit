@@ -37,11 +37,13 @@ export function ExpenseDialogForm({
   const categoryRef = useRef<HTMLSelectElement | null>(null);
   const noteRef = useRef<HTMLInputElement | null>(null);
   const [amountCents, setAmountCents] = useState<number | null>(editing?.amountCents ?? null);
-  const [categoryId, setCategoryId] = useState(() =>
-    editing !== undefined && state.categories.some((category) => category.id === editing.categoryId)
-      ? editing.categoryId
-      : '',
-  );
+  const [categoryId, setCategoryId] = useState(() => {
+    if (editing !== undefined) {
+      return state.categories.some((category) => category.id === editing.categoryId) ? editing.categoryId : '';
+    }
+    // With only one category there is nothing to choose.
+    return state.categories.length === 1 ? (state.categories[0]?.id ?? '') : '';
+  });
   const [note, setNote] = useState(editing?.note ?? '');
   const [date, setDate] = useState(() => editing?.date ?? defaultExpenseDate(state.month, today));
   const [errors, setErrors] = useState<FieldErrors>({});

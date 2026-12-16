@@ -85,8 +85,11 @@
 .button:disabled:hover,
 .button:disabled:active {
   background: var(--bk-color-surface-subtle);
+  border-color: transparent;
   color: var(--bk-color-text-muted);
+  box-shadow: none;
   cursor: not-allowed;
+  opacity: 0.6;
 }
 
 /* Loading keeps the variant colours and is not natively disabled. */

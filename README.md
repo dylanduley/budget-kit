@@ -2,7 +2,7 @@
 
 A design system and a budget planning app, built by an **AI agent team** that I set up and led.
 
-- **Component library** (`packages/ui`): 23 accessible React components (including charts, an app frame and a summary banner), documented in Storybook. → _Storybook link_
+- **Component library** (`packages/ui`): 25 accessible React components (including charts, an app frame and a summary banner), documented in Storybook. → _Storybook link_
 - **Budget planner** (`apps/web`): a Next.js app built only from those components. It has four pages (Overview, Spending, Plan, History) and keeps every month you use: income, planned spending per category, and expenses, with a month switcher to move between months. Data is saved in the browser's `localStorage`. → _App link_
 
 ## Structure
